@@ -4,206 +4,295 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>wordle</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(-10 32 32)'%3E%3Crect x='6' y='6' width='52' height='52' rx='13' fill='%23538d4e'/%3E%3Ctext x='30' y='43' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-weight='800' font-size='32' fill='%23ffffff'%3EK%3C/text%3E%3Ctext x='47' y='50' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-weight='800' font-size='11' fill='%23ffffff'%3E5%3C/text%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(-10 32 32)'%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='%235b8a5e'/%3E%3Ctext x='30' y='43' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-weight='800' font-size='32' fill='%23ffffff'%3EK%3C/text%3E%3Ctext x='47' y='50' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-weight='800' font-size='11' fill='%23ffffff'%3E5%3C/text%3E%3C/g%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg-canvas: #f8f9fa; --bg-surface: #ffffff; --bg-elevated: #eff1f4;
-      --text-primary: #111315; --text-secondary: #646c75; --text-on-tile: #ffffff;
-      --border-subtle: #dadce0; --border-active: #878a8c; --focus-ring: #111315;
-      --color-correct: #538d4e; --color-present: #c9b458; --color-absent: #787c7e;
-      --key-bg: #e4e7eb; --key-bg-active: #cfd4dc; --key-text: #111315;
-      --spring-pop: linear(0, 0.48, 0.92, 1.05, 1.01, 1);
-      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --bg-canvas: #eceef1;
+      --surface-tile: #ffffff;
+      --cursor-spotlight: radial-gradient(110% 85% at 50% 0%, #ffffff 0%, #f4f6f9 55%, #e6e9ef 100%);
+      --cursor-rim: inset 0 2px 5px rgba(255, 255, 255, 1), inset 0 -1px 2px rgba(17, 19, 21, 0.045), 0 2px 6px rgba(17, 19, 21, 0.035);
+      --surface-card: #ffffff;
+      --surface-well: #e3e6ec;
+
+      --btn-orb: linear-gradient(180deg, #ffffff 0%, #f5f6f8 100%);
+      --btn-orb-rim: inset 0 1px 1px rgba(255, 255, 255, 0.95), 0 2px 6px rgba(17, 19, 21, 0.045);
+
+      --sage-pill-bg: linear-gradient(180deg, #dce6da 0%, #cddbc9 100%);
+      --sage-pill-text: #274229;
+      --sage-rim: inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 -1px 1.5px rgba(91, 138, 94, 0.2), 0 2px 8px rgba(91, 138, 94, 0.08);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(17, 19, 21, 0.035);
+
+      --text-primary: #181a1f;
+      --text-secondary: #686f7a;
+
+      --color-correct: #5b8a5e;
+      --color-present: #d4b652;
+      --color-absent: #8c929d;
+
+      --key-bg: #ffffff;
+      --key-active: #dce0e8;
+      --spring: linear(0, 0.48, 0.92, 1.05, 1.01, 1);
     }
     [data-theme="dark"] {
-      --bg-canvas: #0e1012; --bg-surface: #16191d; --bg-elevated: #21252b;
-      --text-primary: #f4f6f8; --text-secondary: #8c959f; --border-subtle: #2e343d;
-      --border-active: #5c6470; --focus-ring: #f4f6f8;
-      --color-correct: #4e9a51; --color-present: #b59f3b; --color-absent: #3a3f47;
-      --key-bg: #2b3038; --key-bg-active: #3f4652; --key-text: #f4f6f8;
+      --bg-canvas: #000000;
+      --surface-tile: #141518;
+      --cursor-spotlight: radial-gradient(110% 85% at 50% 0%, #2b2e36 0%, #1b1d22 58%, #141518 100%);
+      --cursor-rim: inset 0 1.5px 4px rgba(255, 255, 255, 0.16), inset 0 -1px 2px rgba(0, 0, 0, 0.5);
+      --surface-card: #141518;
+      --surface-well: #1e2025;
+
+      --btn-orb: linear-gradient(180deg, #1b1d22 0%, #141518 100%);
+      --btn-orb-rim: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 2px 6px rgba(0, 0, 0, 0.3);
+
+      --sage-pill-bg: linear-gradient(180deg, #2d3f2f 0%, #243426 100%);
+      --sage-pill-text: #d6e6d7;
+      --sage-rim: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 1px rgba(0, 0, 0, 0.4);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+      --text-primary: #f2f4f7;
+      --text-secondary: #898f99;
+
+      --color-correct: #528255;
+      --color-present: #c4a644;
+      --color-absent: #363940;
+      --key-bg: #1b1d21;
+      --key-active: #282b32;
     }
-    [data-contrast="high"] { --color-correct: #f5793a; --color-present: #85c0f9; }
+    [data-contrast="high"] {
+      --color-correct: #d9763b;
+      --color-present: #5a9bd4;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
       height: 100dvh; width: 100%; overflow: hidden;
       background: var(--bg-canvas); color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
+
     .app-shell {
       display: flex; flex-direction: column; justify-content: space-between;
-      height: 100dvh; max-width: 500px; margin: 0 auto;
-      padding: max(8px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+      height: 100dvh; max-width: 480px; margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
     }
+
     header {
       display: flex; align-items: center; justify-content: space-between;
-      height: 54px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0;
+      height: 48px; padding: 0;
+      background: transparent; flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .brand h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.04em; text-transform: uppercase; }
-    .num-chip {
-      display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px;
-      border-radius: 8px; background: var(--bg-elevated); color: var(--text-primary);
-      border: 1.5px solid var(--border-subtle); font-size: 0.8rem; font-weight: 800; cursor: pointer;
-    }
-    .num-chip.custom { background: var(--color-correct); border-color: var(--color-correct); color: #fff; }
-    .header-actions { display: flex; gap: 5px; }
-    .icon-btn {
-      width: 35px; height: 35px; border-radius: 999px; border: 1px solid var(--border-subtle);
-      background: var(--bg-surface); color: var(--text-primary);
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-      font-size: 0.85rem; font-weight: 800; transition: transform 180ms var(--spring-pop);
-    }
-    .icon-btn:active { transform: scale(0.9); }
-    .icon-btn.active-pill { background: var(--color-correct); border-color: var(--color-correct); color: #fff; }
 
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 {
+      font-size: 1.6rem; font-weight: 800; letter-spacing: -0.045em;
+      line-height: 1; text-transform: lowercase;
+    }
+
+    .num-chip {
+      display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 11px;
+      border-radius: 999px; background: var(--surface-well); color: var(--text-secondary);
+      border: none; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums; cursor: pointer;
+      transition: transform 160ms var(--spring), background-color 150ms ease;
+    }
+    .num-chip:active { transform: scale(0.92); }
+    .num-chip.custom { background: var(--sage-pill-bg); color: var(--sage-pill-text); box-shadow: var(--sage-rim); }
+
+    .header-actions { display: flex; gap: 7px; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: var(--btn-orb);
+      color: var(--text-secondary);
+      box-shadow: var(--btn-orb-rim);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      font-size: 0.88rem; font-weight: 800; transition: transform 180ms var(--spring), color 140ms ease;
+    }
+    .icon-btn:hover { color: var(--text-primary); }
+    .icon-btn:active { transform: scale(0.88); }
+    .icon-btn.active-pill { background: var(--sage-pill-bg); color: var(--sage-pill-text); box-shadow: var(--sage-rim); }
+
+    .close-circle {
+      width: 30px; height: 30px; border-radius: 50%; border: none;
+      background: var(--surface-well); color: var(--text-secondary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 800; cursor: pointer;
+      transition: transform 160ms var(--spring);
+    }
+    .close-circle:active { transform: scale(0.88); }
+
+    /* Toast */
     .toast-container {
-      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 300;
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 300;
       display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;
     }
     .toast {
-      background: var(--text-primary); color: var(--bg-canvas); font-size: 0.84rem; font-weight: 700;
-      padding: 9px 16px; border-radius: 999px; white-space: nowrap;
-      animation: popIn 220ms var(--spring-pop);
+      background: var(--text-primary); color: var(--bg-canvas);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      font-size: 0.82rem; font-weight: 700; letter-spacing: -0.01em;
+      padding: 9px 18px; border-radius: 999px;
+      white-space: nowrap; animation: popIn 220ms var(--spring);
     }
     @keyframes popIn { from { opacity: 0; transform: translateY(-8px) scale(0.94); } to { opacity: 1; transform: none; } }
 
+    /* Board Area */
     .board-wrapper {
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      width: 100%; padding: 6px 0; overflow: hidden; gap: 8px;
+      width: 100%; padding: 8px 0; overflow: hidden; gap: 14px;
     }
 
     .sender-pill {
-      display: none; align-items: center; justify-content: center; gap: 6px;
-      padding: 6px 14px; border-radius: 999px;
-      background: var(--bg-surface); border: 1.5px solid var(--border-subtle);
-      font-size: 0.8rem; font-weight: 700; color: var(--text-primary);
-      max-width: 92%; text-align: center;
-      animation: popIn 280ms var(--spring-pop);
+      display: none; align-items: center; justify-content: center; gap: 7px;
+      padding: 7px 15px; border-radius: 999px;
+      background: var(--surface-well); color: var(--text-secondary);
+      font-size: 0.8rem; font-weight: 600; letter-spacing: -0.01em; max-width: 92%;
+      animation: popIn 260ms var(--spring);
     }
     .sender-pill.visible { display: inline-flex; }
-    .sender-pill .heart { color: var(--color-correct); font-size: 0.9rem; }
-    .sender-pill .clue-tag {
-      color: var(--text-secondary); font-weight: 600;
-      border-left: 1px solid var(--border-subtle); padding-left: 7px; margin-left: 2px;
-    }
+    .sender-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-correct); }
+    .sender-pill strong { color: var(--text-primary); font-weight: 800; }
+    .sender-pill .clue-tag { color: var(--text-secondary); padding-left: 4px; }
 
+    /* Crisp Squared-Off Letter Boxes */
     .board {
-      display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px;
-      width: min(300px, 76vw); height: min(350px, 90vw, calc(100dvh - 285px)); min-height: 235px;
+      display: grid; grid-template-rows: repeat(6, 1fr); gap: 8px;
+      width: min(306px, 78vw); height: min(358px, 92vw, calc(100dvh - 290px)); min-height: 240px;
     }
-    .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; perspective: 800px; }
+    .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; perspective: 800px; }
     .tile {
-      border: 2px solid var(--border-subtle); background: var(--bg-surface); border-radius: 8px;
+      border: none;
+      background: var(--surface-tile);
+      border-radius: 7px;
+      box-shadow: var(--glass-rim);
       display: flex; align-items: center; justify-content: center;
-      font-size: clamp(1.35rem, 5vw, 1.85rem); font-weight: 800; text-transform: uppercase;
-      transition: border-color 140ms ease, background-color 220ms ease, color 220ms ease;
+      font-size: clamp(1.45rem, 5.4vw, 1.95rem); font-weight: 800;
+      letter-spacing: -0.02em; line-height: 1; text-transform: uppercase;
+      transition: background-color 180ms ease, color 180ms ease, transform 140ms ease;
     }
-    .tile.cursor { border-color: var(--focus-ring); }
-    .tile[data-state="tbd"] { border-color: var(--border-active); animation: tilePop 200ms var(--spring-pop); }
-    .tile[data-state="correct"] { background: var(--color-correct); border-color: var(--color-correct); color: #fff; }
-    .tile[data-state="present"] { background: var(--color-present); border-color: var(--color-present); color: #fff; }
-    .tile[data-state="absent"] { background: var(--color-absent); border-color: var(--color-absent); color: #fff; }
+    /* Contained Top-Down Spotlight Inside Active Card */
+    .tile.cursor {
+      background: var(--cursor-spotlight);
+      box-shadow: var(--cursor-rim);
+    }
+    .tile[data-state="tbd"] { animation: tilePop 200ms var(--spring); }
+    .tile[data-state="correct"] { background: var(--color-correct); color: #fff; box-shadow: none; }
+    .tile[data-state="present"] { background: var(--color-present); color: #181a1f; box-shadow: none; }
+    .tile[data-state="absent"] { background: var(--color-absent); color: #fff; box-shadow: none; }
     .tile.flip { animation: flipTile 460ms ease calc(var(--i) * 100ms) both; }
     .row.shake { animation: shakeRow 340ms ease; }
-    .tile.bounce { animation: bounceTile 500ms var(--spring-pop) calc(var(--i) * 70ms) both; }
+    .tile.bounce { animation: bounceTile 500ms var(--spring) calc(var(--i) * 70ms) both; }
 
     @keyframes tilePop { 0% { transform: scale(0.86); } 100% { transform: scale(1); } }
     @keyframes flipTile { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
     @keyframes shakeRow { 20%, 80% { transform: translateX(4px); } 40%, 60% { transform: translateX(-5px); } }
     @keyframes bounceTile { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
 
-    .next-banner { display: none; gap: 8px; padding: 2px 0 4px; }
+    .next-banner { display: none; gap: 10px; }
     .next-banner.visible { display: flex; }
     .pill-btn {
-      height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--border-subtle);
-      background: var(--bg-surface); color: var(--text-primary); font-family: inherit;
-      font-size: 0.84rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      height: 42px; padding: 0 20px; border-radius: 999px; border: none;
+      background: var(--btn-orb); color: var(--text-primary); font-family: inherit;
+      font-size: 0.84rem; font-weight: 700; letter-spacing: -0.01em; cursor: pointer;
+      box-shadow: var(--btn-orb-rim);
     }
-    .pill-btn.primary { background: var(--color-correct); border-color: var(--color-correct); color: #fff; }
+    .pill-btn.primary, .btn-primary {
+      background: var(--sage-pill-bg);
+      color: var(--sage-pill-text);
+      box-shadow: var(--sage-rim);
+      font-weight: 800;
+    }
 
-    .keyboard { display: flex; flex-direction: column; gap: 6px; width: 100%; flex-shrink: 0; }
-    .key-row { display: flex; justify-content: center; gap: 5px; }
+    /* Keyboard */
+    .keyboard { display: flex; flex-direction: column; gap: 7px; width: 100%; flex-shrink: 0; }
+    .key-row { display: flex; justify-content: center; gap: 6px; }
     .key {
-      flex: 1; height: 50px; border-radius: 6px; border: none; background: var(--key-bg); color: var(--key-text);
-      font-family: inherit; font-size: 0.86rem; font-weight: 700; text-transform: uppercase; cursor: pointer;
+      flex: 1; height: 50px; border-radius: 8px; border: none;
+      background: var(--key-bg); color: var(--text-primary);
+      box-shadow: var(--glass-rim);
+      font-family: inherit; font-size: 0.9rem; font-weight: 700;
+      letter-spacing: 0.01em; text-transform: uppercase; cursor: pointer;
       display: flex; align-items: center; justify-content: center; touch-action: manipulation;
     }
-    .key:active { background: var(--key-bg-active); transform: scale(0.92); }
-    .key.wide { flex: 1.55; font-size: 0.72rem; }
-    .key.spacer { flex: 0.5; pointer-events: none; background: transparent; }
-    .key[data-state="correct"] { background: var(--color-correct); color: #fff; }
-    .key[data-state="present"] { background: var(--color-present); color: #fff; }
-    .key[data-state="absent"] { background: var(--color-absent); color: #fff; }
+    .key:active { background: var(--key-active); transform: scale(0.92); }
+    .key.wide { flex: 1.55; font-size: 0.72rem; letter-spacing: 0.03em; font-weight: 800; }
+    .key.spacer { flex: 0.5; pointer-events: none; background: transparent; box-shadow: none; }
+    .key[data-state="correct"] { background: var(--color-correct); color: #fff; box-shadow: none; }
+    .key[data-state="present"] { background: var(--color-present); color: #181a1f; box-shadow: none; }
+    .key[data-state="absent"] { background: var(--color-absent); color: #fff; box-shadow: none; }
 
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: 100%; max-width: 390px; max-height: 88dvh; overflow-y: auto;
-      background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 13px; text-align: center;
+      width: 100%; max-width: 384px; max-height: 88dvh; overflow-y: auto;
+      background: var(--surface-card);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16), var(--glass-rim);
+      border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px; text-align: center;
+      animation: popIn 220ms var(--spring);
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; }
-    .modal-title { font-size: 1.1rem; font-weight: 800; text-transform: uppercase; }
-    .tab-bar { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-elevated); padding: 4px; border-radius: 10px; }
+    .modal-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.025em; }
+    .tab-bar { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-well); padding: 4px; border-radius: 999px; }
     .tab-btn {
-      height: 30px; border: none; border-radius: 7px; background: transparent; color: var(--text-secondary);
-      font-family: inherit; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; cursor: pointer;
+      height: 30px; border: none; border-radius: 999px; background: transparent; color: var(--text-secondary);
+      font-family: inherit; font-size: 0.78rem; font-weight: 700; letter-spacing: -0.01em; cursor: pointer;
     }
-    .tab-btn.active { background: var(--bg-surface); color: var(--text-primary); }
+    .tab-btn.active { background: var(--surface-card); color: var(--text-primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .stat-box { background: var(--bg-elevated); padding: 10px 4px; border-radius: 10px; }
-    .stat-val { font-size: 1.3rem; font-weight: 800; }
-    .stat-lbl { font-size: 0.62rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-top: 3px; }
-    .dist-list { display: flex; flex-direction: column; gap: 5px; }
-    .dist-row { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 700; }
+    .stat-box { background: var(--surface-well); padding: 12px 4px; border-radius: 14px; }
+    .stat-val { font-size: 1.38rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 0.64rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px; }
+    .dist-list { display: flex; flex-direction: column; gap: 6px; }
+    .dist-row { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
     .dist-bar {
-      min-width: 24px; height: 21px; background: var(--color-absent); color: #fff;
-      border-radius: 4px; padding: 0 8px; display: flex; align-items: center; justify-content: flex-end; font-size: 0.74rem;
+      min-width: 26px; height: 22px; background: var(--color-absent); color: #fff;
+      border-radius: 6px; padding: 0 9px; display: flex; align-items: center; justify-content: flex-end; font-size: 0.75rem; font-weight: 800;
     }
     .dist-bar.highlight { background: var(--color-correct); }
     .emoji-preview {
-      background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 12px;
-      padding: 12px; font-size: 1.05rem; line-height: 1.35; letter-spacing: 2px; white-space: pre-line; font-family: monospace;
+      background: var(--surface-well); border-radius: 14px;
+      padding: 14px; font-size: 1.05rem; line-height: 1.38; letter-spacing: 2px; white-space: pre-line; font-family: monospace;
     }
     .btn-row { display: flex; gap: 8px; }
     .btn-primary {
-      flex: 1; height: 46px; border-radius: 999px; border: none; background: var(--color-correct);
-      color: #fff; font-family: inherit; font-size: 0.88rem; font-weight: 800; cursor: pointer;
+      flex: 1; height: 46px; border-radius: 999px; border: none;
+      font-family: inherit; font-size: 0.9rem; letter-spacing: -0.01em; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 140ms var(--spring);
     }
+    .btn-primary:active { transform: scale(0.97); }
     .btn-secondary {
-      height: 46px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated); color: var(--text-primary); font-family: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+      height: 46px; padding: 0 18px; border-radius: 999px; border: none;
+      background: var(--surface-well); color: var(--text-primary); font-family: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer;
     }
 
     .custom-input {
-      width: 100%; height: 52px; border-radius: 12px; border: 2px solid var(--border-subtle);
-      background: var(--bg-elevated); color: var(--text-primary); font-family: inherit;
-      font-size: 1.45rem; font-weight: 800; letter-spacing: 0.25em; text-align: center;
+      width: 100%; height: 54px; border-radius: 12px; border: none;
+      background: var(--surface-well); color: var(--text-primary); font-family: inherit;
+      font-size: 1.5rem; font-weight: 800; letter-spacing: 0.25em; text-align: center;
       text-transform: uppercase; outline: none; user-select: text;
     }
-    .custom-input:focus { border-color: var(--color-correct); }
     .note-input {
-      width: 100%; height: 42px; border-radius: 10px; border: 1.5px solid var(--border-subtle);
-      background: var(--bg-elevated); color: var(--text-primary); font-family: inherit;
-      font-size: 0.88rem; font-weight: 600; padding: 0 12px; outline: none; user-select: text;
+      width: 100%; height: 44px; border-radius: 12px; border: none;
+      background: var(--surface-well); color: var(--text-primary); font-family: inherit;
+      font-size: 0.88rem; font-weight: 600; padding: 0 14px; outline: none; user-select: text;
     }
-    .note-input:focus { border-color: var(--color-correct); }
 
     .history-scroll { display: flex; flex-direction: column; gap: 8px; max-height: 52dvh; overflow-y: auto; }
     .history-card {
-      display: flex; align-items: center; justify-content: space-between; padding: 10px 12px;
-      background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 12px; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; padding: 12px 14px;
+      background: var(--surface-well); border-radius: 14px; text-align: left;
     }
     .h-grid { display: flex; flex-direction: column; gap: 3px; }
     .h-row { display: flex; gap: 3px; }
     .h-cell { width: 10px; height: 10px; border-radius: 2px; background: var(--color-absent); }
     .h-cell.correct { background: var(--color-correct); }
     .h-cell.present { background: var(--color-present); }
-    .help-text { text-align: left; font-size: 0.84rem; line-height: 1.45; color: var(--text-secondary); }
+    .help-text { text-align: left; font-size: 0.86rem; line-height: 1.5; color: var(--text-secondary); }
   </style>
 </head>
 <body>
@@ -211,30 +300,30 @@
 <div class="app-shell">
   <header>
     <div class="brand">
-      <h1>Wordle</h1>
+      <h1>wordle</h1>
       <button class="num-chip" id="puzzleChip" title="Past Wordles"><span id="puzzleNumber">#1</span> ▾</button>
     </div>
     <div class="header-actions">
       <button class="icon-btn" id="createBtn" title="Make or Open Custom Wordle">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       </button>
       <button class="icon-btn" id="helpBtn" title="How to Play">?</button>
       <button class="icon-btn" id="contrastBtn" title="High Contrast">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
       <button class="icon-btn" id="statsBtn" title="Stats">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
       </button>
       <button class="icon-btn" id="themeBtn" title="Theme">
-        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
     </div>
   </header>
 
   <main class="board-wrapper">
     <div class="sender-pill" id="senderBanner">
-      <span class="heart">✦</span>
-      <span id="senderBannerText">Wordle from a friend</span>
+      <span class="dot"></span>
+      <span id="senderBannerText">wordle from a friend</span>
       <span class="clue-tag" id="senderBannerClue" style="display:none;"></span>
     </div>
 
@@ -242,7 +331,7 @@
 
     <div class="next-banner" id="nextBanner">
       <button class="pill-btn" id="bannerShareBtn">Share Result</button>
-      <button class="pill-btn primary" id="bannerNextBtn">Next Wordle →</button>
+      <button class="pill-btn primary" id="bannerNextBtn">Next wordle →</button>
     </div>
   </main>
 
@@ -253,8 +342,8 @@
 <div class="modal-backdrop" id="createModal">
   <div class="modal-card">
     <div class="modal-header">
-      <span class="modal-title" id="createModalTitle">Make Your Own</span>
-      <button class="icon-btn" data-close="createModal">✕</button>
+      <span class="modal-title" id="createModalTitle">make your own</span>
+      <button class="close-circle" data-close="createModal" aria-label="Close">✕</button>
     </div>
 
     <div class="tab-bar">
@@ -262,22 +351,21 @@
       <button class="tab-btn" id="tabOpenLink">Paste Link</button>
     </div>
 
-    <div id="viewMake" style="display:flex; flex-direction:column; gap:11px;">
+    <div id="viewMake" style="display:flex; flex-direction:column; gap:12px;">
       <p class="help-text">Pick a <strong>5-letter word</strong> and add your name so your friend knows who sent it!</p>
       <input class="custom-input" id="customWordInput" type="text" maxlength="5" placeholder="WORDS" autocomplete="off" />
       <input class="note-input" id="customSenderInput" type="text" maxlength="25" placeholder="Your name (e.g. Nick)" />
       <input class="note-input" id="customHintInput" type="text" maxlength="35" placeholder="Optional clue (e.g. Our favorite food)" />
       <div class="btn-row">
         <button class="btn-primary" id="sendCustomBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          <span id="sendCustomBtnLabel">Send Challenge</span>
+          <span id="sendCustomBtnLabel">Send</span>
         </button>
         <button class="btn-secondary" id="playCustomBtn">Test</button>
       </div>
     </div>
 
-    <div id="viewOpenLink" style="display:none; flex-direction:column; gap:11px;">
-      <p class="help-text">Someone send you a Wordle link? Paste the link or challenge code below to play it right here:</p>
+    <div id="viewOpenLink" style="display:none; flex-direction:column; gap:12px;">
+      <p class="help-text">Someone send you a wordle link? Paste the link or code below to play it right here:</p>
       <input class="note-input" id="pasteLinkInput" type="text" placeholder="Paste https://nickkubiez.github.io/wordle/?c=..." autocomplete="off" />
       <div class="btn-row">
         <button class="btn-primary" id="loadPastedBtn">Play Friend's Wordle →</button>
@@ -290,14 +378,14 @@
 <div class="modal-backdrop" id="statsModal">
   <div class="modal-card">
     <div class="modal-header">
-      <span class="modal-title" id="modalHeading">Statistics</span>
-      <button class="icon-btn" data-close="statsModal">✕</button>
+      <span class="modal-title" id="modalHeading">statistics</span>
+      <button class="close-circle" data-close="statsModal" aria-label="Close">✕</button>
     </div>
     <div class="tab-bar">
       <button class="tab-btn active" id="tabStats">Overview</button>
       <button class="tab-btn" id="tabHistory">Past Wordles</button>
     </div>
-    <div id="viewStats" style="display:flex; flex-direction:column; gap:12px;">
+    <div id="viewStats" style="display:flex; flex-direction:column; gap:14px;">
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-val" id="statPlayed">0</div><div class="stat-lbl">Played</div></div>
         <div class="stat-box"><div class="stat-val" id="statWinPct">0</div><div class="stat-lbl">Win %</div></div>
@@ -323,15 +411,15 @@
 <div class="modal-backdrop" id="helpModal">
   <div class="modal-card">
     <div class="modal-header">
-      <span class="modal-title">How To Play</span>
-      <button class="icon-btn" data-close="helpModal">✕</button>
+      <span class="modal-title">how to play</span>
+      <button class="close-circle" data-close="helpModal" aria-label="Close">✕</button>
     </div>
     <div class="help-text">
       Guess the 5-letter word in 6 tries.<br><br>
       🟩 <strong>Green:</strong> Right letter, right spot.<br>
       🟨 <strong>Yellow:</strong> Right letter, wrong spot.<br>
       ⬛ <strong>Gray:</strong> Letter not in word.<br><br>
-      Tap <strong>+</strong> in the top bar to make your own Wordle or paste a challenge link from a friend!
+      Tap <strong>+</strong> in the top bar to make your own wordle or paste a challenge link from a friend!
     </div>
   </div>
 </div>
@@ -511,12 +599,12 @@
 
     if (isCustomGame) {
       puzzleChip.classList.add('custom');
-      numEl.textContent = 'CUSTOM';
+      numEl.textContent = 'custom';
       banner.classList.add('visible');
-      bannerText.textContent = customSender ? `Custom Wordle from ${customSender}` : 'Custom Wordle Challenge';
+      bannerText.innerHTML = customSender ? `wordle from <strong>${customSender}</strong>` : 'custom wordle';
       if (customClue) {
         bannerClue.style.display = 'inline';
-        bannerClue.textContent = `Clue: ${customClue}`;
+        bannerClue.textContent = `· ${customClue}`;
       } else {
         bannerClue.style.display = 'none';
       }
@@ -658,8 +746,8 @@
     const hc = document.documentElement.getAttribute('data-contrast') === 'high';
     const g = hc ? '🟧' : '🟩', y = hc ? '🟦' : '🟨', e = dark ? '⬛' : '⬜';
     const title = isCustomGame
-      ? `Custom Wordle${customSender ? ` from ${customSender}` : ''}`
-      : `Wordle #${currentPuzzleNumber}`;
+      ? `wordle${customSender ? ` from ${customSender}` : ''}`
+      : `wordle #${currentPuzzleNumber}`;
     const score = lastWinGuessCount ? `${lastWinGuessCount}/6` : 'X/6';
     const grid = evaluations.map(row => row.map(s => s === 'correct' ? g : s === 'present' ? y : e).join('')).join('\n');
     return `${title} ${score}\n\n${grid}`;
@@ -701,7 +789,7 @@
     document.getElementById('tabOpenLink').classList.toggle('active', isPaste);
     document.getElementById('viewMake').style.display = isPaste ? 'none' : 'flex';
     document.getElementById('viewOpenLink').style.display = isPaste ? 'flex' : 'none';
-    document.getElementById('createModalTitle').textContent = isPaste ? 'Open Friend Link' : 'Make Your Own';
+    document.getElementById('createModalTitle').textContent = isPaste ? 'open friend link' : 'make your own';
     if (isPaste) setTimeout(() => document.getElementById('pasteLinkInput').focus(), 60);
     else setTimeout(() => document.getElementById('customWordInput').focus(), 60);
   }
@@ -714,7 +802,7 @@
     document.getElementById('customSenderInput').value = store.get('w27_senderName', '');
     document.getElementById('customHintInput').value = '';
     document.getElementById('pasteLinkInput').value = '';
-    document.getElementById('sendCustomBtnLabel').textContent = isMobileDevice() ? 'Send Challenge' : 'Copy Link';
+    document.getElementById('sendCustomBtnLabel').textContent = isMobileDevice() ? 'Send' : 'Copy Link';
     switchCreateTab('make');
     document.getElementById('createModal').classList.add('open');
   };
@@ -737,8 +825,8 @@
       : SITE_BASE_URL;
     const shareUrl = `${base}?c=${code}`;
     const msg = form.s
-      ? `${form.s} sent you a custom Wordle! Can you guess it?`
-      : 'Can you solve my custom Wordle?';
+      ? `${form.s} sent you a custom wordle! Can you guess it?`
+      : 'Can you solve my custom wordle?';
     document.getElementById('createModal').classList.remove('open');
     await shareOrCopy({ title: 'wordle', text: msg, url: shareUrl }, 'Challenge link copied!');
   };
@@ -754,7 +842,7 @@
     const raw = document.getElementById('pasteLinkInput').value;
     const parsed = parseChallengeInput(raw);
     if (!parsed) {
-      showToast('Invalid Wordle link or code');
+      showToast('Invalid wordle link or code');
       return;
     }
     document.getElementById('createModal').classList.remove('open');
@@ -797,7 +885,7 @@
     document.getElementById('tabHistory').classList.toggle('active', hist);
     document.getElementById('viewStats').style.display = hist ? 'none' : 'flex';
     document.getElementById('viewHistory').style.display = hist ? 'flex' : 'none';
-    document.getElementById('modalHeading').textContent = hist ? `Past Wordles (${historyLog.length})` : 'Statistics';
+    document.getElementById('modalHeading').textContent = hist ? `past wordles (${historyLog.length})` : 'statistics';
     if (hist) {
       const list = document.getElementById('historyList');
       list.innerHTML = historyLog.length ? historyLog.map(it => `
