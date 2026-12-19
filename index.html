@@ -3,329 +3,207 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>WORDLE // 2027 Edition</title>
+  <title>wordle</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(-10 32 32)'%3E%3Crect x='6' y='6' width='52' height='52' rx='13' fill='%23538d4e'/%3E%3Ctext x='30' y='43' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-weight='800' font-size='32' fill='%23ffffff'%3EK%3C/text%3E%3Ctext x='47' y='50' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-weight='800' font-size='11' fill='%23ffffff'%3E5%3C/text%3E%3C/g%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg-canvas: #f8f9fa;
-      --bg-surface: #ffffff;
-      --bg-elevated: #eff1f4;
-      --text-primary: #111315;
-      --text-secondary: #646c75;
-      --text-on-tile: #ffffff;
-      --border-subtle: #dadce0;
-      --border-active: #878a8c;
-      --focus-ring: #111315;
-      --color-correct: #538d4e;
-      --color-present: #c9b458;
-      --color-absent: #787c7e;
-      --key-bg: #e4e7eb;
-      --key-bg-active: #cfd4dc;
-      --key-text: #111315;
-      --radius-tile: 8px;
-      --radius-key: 6px;
-      --radius-pill: 999px;
-      --radius-card: 16px;
-
-      /* Modern GPU-Only Motion Curves */
+      --bg-canvas: #f8f9fa; --bg-surface: #ffffff; --bg-elevated: #eff1f4;
+      --text-primary: #111315; --text-secondary: #646c75; --text-on-tile: #ffffff;
+      --border-subtle: #dadce0; --border-active: #878a8c; --focus-ring: #111315;
+      --color-correct: #538d4e; --color-present: #c9b458; --color-absent: #787c7e;
+      --key-bg: #e4e7eb; --key-bg-active: #cfd4dc; --key-text: #111315;
       --spring-pop: linear(0, 0.48, 0.92, 1.05, 1.01, 1);
       --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-flip: cubic-bezier(0.45, 0.05, 0.55, 0.95);
     }
-
     [data-theme="dark"] {
-      --bg-canvas: #0e1012;
-      --bg-surface: #16191d;
-      --bg-elevated: #21252b;
-      --text-primary: #f4f6f8;
-      --text-secondary: #8c959f;
-      --text-on-tile: #ffffff;
-      --border-subtle: #2e343d;
-      --border-active: #5c6470;
-      --focus-ring: #f4f6f8;
-      --color-correct: #4e9a51;
-      --color-present: #b59f3b;
-      --color-absent: #3a3f47;
-      --key-bg: #2b3038;
-      --key-bg-active: #3f4652;
-      --key-text: #f4f6f8;
+      --bg-canvas: #0e1012; --bg-surface: #16191d; --bg-elevated: #21252b;
+      --text-primary: #f4f6f8; --text-secondary: #8c959f; --border-subtle: #2e343d;
+      --border-active: #5c6470; --focus-ring: #f4f6f8;
+      --color-correct: #4e9a51; --color-present: #b59f3b; --color-absent: #3a3f47;
+      --key-bg: #2b3038; --key-bg-active: #3f4652; --key-text: #f4f6f8;
     }
-
-    [data-contrast="high"] {
-      --color-correct: #f5793a;
-      --color-present: #85c0f9;
-    }
-
+    [data-contrast="high"] { --color-correct: #f5793a; --color-present: #85c0f9; }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-
     html, body {
-      height: 100%; min-height: 100vh; min-height: 100dvh; width: 100%; overflow: hidden;
-      background-color: var(--bg-canvas); color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      transition: background-color 240ms var(--ease-out-expo), color 240ms var(--ease-out-expo);
+      height: 100dvh; width: 100%; overflow: hidden;
+      background: var(--bg-canvas); color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
     .app-shell {
       display: flex; flex-direction: column; justify-content: space-between;
-      height: 100vh; height: 100dvh; max-width: 500px; margin: 0 auto;
+      height: 100dvh; max-width: 500px; margin: 0 auto;
       padding: max(8px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
     }
-
-    /* Header */
     header {
       display: flex; align-items: center; justify-content: space-between;
-      height: 54px; border-bottom: 1px solid var(--border-subtle); padding: 0 2px; flex-shrink: 0;
+      height: 54px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.04em; text-transform: uppercase; line-height: 1; }
-
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.04em; text-transform: uppercase; }
     .num-chip {
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      height: 28px; padding: 0 11px; border-radius: 8px;
-      background: var(--bg-elevated); color: var(--text-primary); border: 1.5px solid var(--border-subtle);
-      font-size: 0.82rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; line-height: 1;
-      cursor: pointer; transition: transform 220ms var(--spring-pop), border-color 180ms ease;
+      display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px;
+      border-radius: 8px; background: var(--bg-elevated); color: var(--text-primary);
+      border: 1.5px solid var(--border-subtle); font-size: 0.8rem; font-weight: 800; cursor: pointer;
     }
-    .num-chip:active { transform: scale(0.92); }
-
-    .header-actions { display: flex; gap: 6px; }
+    .num-chip.custom { background: var(--color-correct); border-color: var(--color-correct); color: #fff; }
+    .header-actions { display: flex; gap: 5px; }
     .icon-btn {
-      width: 36px; height: 36px; border-radius: var(--radius-pill);
-      border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-primary);
+      width: 35px; height: 35px; border-radius: 999px; border: 1px solid var(--border-subtle);
+      background: var(--bg-surface); color: var(--text-primary);
       display: flex; align-items: center; justify-content: center; cursor: pointer;
-      font-size: 0.85rem; font-weight: 800;
-      transition: transform 220ms var(--spring-pop), background-color 180ms ease, border-color 180ms ease;
+      font-size: 0.85rem; font-weight: 800; transition: transform 180ms var(--spring-pop);
     }
-    .icon-btn:active { transform: scale(0.88); }
+    .icon-btn:active { transform: scale(0.9); }
     .icon-btn.active-pill { background: var(--color-correct); border-color: var(--color-correct); color: #fff; }
 
-    /* Toast */
     .toast-container {
-      position: fixed; top: 66px; left: 50%; transform: translateX(-50%); z-index: 300;
-      display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 300;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;
     }
     .toast {
-      background: var(--text-primary); color: var(--bg-canvas); font-size: 0.85rem; font-weight: 700;
-      padding: 10px 18px; border-radius: var(--radius-pill); white-space: nowrap;
-      animation: toastEnter 260ms var(--spring-pop) forwards;
+      background: var(--text-primary); color: var(--bg-canvas); font-size: 0.84rem; font-weight: 700;
+      padding: 9px 16px; border-radius: 999px; white-space: nowrap;
+      animation: popIn 220ms var(--spring-pop);
     }
-    .toast.leaving {
-      animation: toastExit 180ms var(--ease-out-expo) forwards;
-    }
-    @keyframes toastEnter {
-      from { opacity: 0; transform: translateY(-10px) scale(0.92); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes toastExit {
-      to { opacity: 0; transform: translateY(-6px) scale(0.95); }
+    @keyframes popIn { from { opacity: 0; transform: translateY(-8px) scale(0.94); } to { opacity: 1; transform: none; } }
+
+    .board-wrapper {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 100%; padding: 6px 0; overflow: hidden; gap: 8px;
     }
 
-    /* 3D Perspective Board & Zero-JS Staggered Cascades */
-    .board-wrapper {
-      flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      width: 100%; padding: 8px 0; overflow: hidden; gap: 10px;
+    .sender-pill {
+      display: none; align-items: center; justify-content: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--bg-surface); border: 1.5px solid var(--border-subtle);
+      font-size: 0.8rem; font-weight: 700; color: var(--text-primary);
+      max-width: 92%; text-align: center;
+      animation: popIn 280ms var(--spring-pop);
     }
+    .sender-pill.visible { display: inline-flex; }
+    .sender-pill .heart { color: var(--color-correct); font-size: 0.9rem; }
+    .sender-pill .clue-tag {
+      color: var(--text-secondary); font-weight: 600;
+      border-left: 1px solid var(--border-subtle); padding-left: 7px; margin-left: 2px;
+    }
+
     .board {
       display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px;
-      width: min(305px, 78vw); height: min(366px, 94vw, calc(100dvh - 265px)); min-height: 250px;
+      width: min(300px, 76vw); height: min(350px, 90vw, calc(100dvh - 285px)); min-height: 235px;
     }
-    .row {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; height: 100%;
-      perspective: 800px;
-    }
+    .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; perspective: 800px; }
     .tile {
-      width: 100%; height: 100%; border: 2px solid var(--border-subtle); background: var(--bg-surface);
-      border-radius: var(--radius-tile); display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--border-subtle); background: var(--bg-surface); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
       font-size: clamp(1.35rem, 5vw, 1.85rem); font-weight: 800; text-transform: uppercase;
-      transform-style: preserve-3d;
-      will-change: transform;
       transition: border-color 140ms ease, background-color 220ms ease, color 220ms ease;
     }
     .tile.cursor { border-color: var(--focus-ring); }
-    .tile[data-state="tbd"] {
-      border-color: var(--border-active);
-      animation: tilePop 240ms var(--spring-pop);
-    }
-    .tile[data-state="correct"] { background-color: var(--color-correct); border-color: var(--color-correct); color: var(--text-on-tile); }
-    .tile[data-state="present"] { background-color: var(--color-present); border-color: var(--color-present); color: var(--text-on-tile); }
-    .tile[data-state="absent"] { background-color: var(--color-absent); border-color: var(--color-absent); color: var(--text-on-tile); }
+    .tile[data-state="tbd"] { border-color: var(--border-active); animation: tilePop 200ms var(--spring-pop); }
+    .tile[data-state="correct"] { background: var(--color-correct); border-color: var(--color-correct); color: #fff; }
+    .tile[data-state="present"] { background: var(--color-present); border-color: var(--color-present); color: #fff; }
+    .tile[data-state="absent"] { background: var(--color-absent); border-color: var(--color-absent); color: #fff; }
+    .tile.flip { animation: flipTile 460ms ease calc(var(--i) * 100ms) both; }
+    .row.shake { animation: shakeRow 340ms ease; }
+    .tile.bounce { animation: bounceTile 500ms var(--spring-pop) calc(var(--i) * 70ms) both; }
 
-    /* CSS Custom Property (--i) Staggered Flip & Victory Bounce */
-    .tile.flip {
-      animation: flipTile 480ms var(--ease-flip) calc(var(--i) * 110ms) both;
-    }
-    .row.shake {
-      animation: shakeRow 360ms var(--ease-out-expo);
-    }
-    .tile.bounce {
-      animation: bounceTile 540ms var(--spring-pop) calc(var(--i) * 75ms) both;
-    }
+    @keyframes tilePop { 0% { transform: scale(0.86); } 100% { transform: scale(1); } }
+    @keyframes flipTile { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+    @keyframes shakeRow { 20%, 80% { transform: translateX(4px); } 40%, 60% { transform: translateX(-5px); } }
+    @keyframes bounceTile { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
 
-    @keyframes tilePop {
-      0% { transform: scale(0.86); }
-      100% { transform: scale(1); }
+    .next-banner { display: none; gap: 8px; padding: 2px 0 4px; }
+    .next-banner.visible { display: flex; }
+    .pill-btn {
+      height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface); color: var(--text-primary); font-family: inherit;
+      font-size: 0.84rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
-    @keyframes flipTile {
-      0% { transform: rotateX(0deg); }
-      50% { transform: rotateX(90deg); }
-      100% { transform: rotateX(0deg); }
-    }
-    @keyframes shakeRow {
-      15%, 85% { transform: translateX(-3px); }
-      30%, 70% { transform: translateX(5px); }
-      45%, 60% { transform: translateX(-6px); }
-    }
-    @keyframes bounceTile {
-      0% { transform: translateY(0) scale(1); }
-      35% { transform: translateY(-16px) scale(1.06); }
-      100% { transform: translateY(0) scale(1); }
-    }
+    .pill-btn.primary { background: var(--color-correct); border-color: var(--color-correct); color: #fff; }
 
-    /* Post-Game Action Banner */
-    .next-banner {
-      display: none; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; padding: 4px 0 8px;
-      opacity: 0; transform: translateY(8px);
-      transition: opacity 240ms var(--ease-out-expo), transform 240ms var(--ease-out-expo), display 240ms allow-discrete;
-    }
-    .next-banner.visible {
-      display: flex; opacity: 1; transform: translateY(0);
-      @starting-style { opacity: 0; transform: translateY(8px); }
-    }
-    .banner-btn-next {
-      height: 44px; padding: 0 22px; border-radius: var(--radius-pill); border: none;
-      background: var(--color-correct); color: #ffffff; font-family: inherit;
-      font-size: 0.9rem; font-weight: 800; letter-spacing: 0.02em; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 8px;
-      transition: transform 220ms var(--spring-pop);
-    }
-    .banner-btn-next:active { transform: scale(0.94); }
-    .banner-btn-share {
-      height: 44px; padding: 0 16px; border-radius: var(--radius-pill);
-      border: 1.5px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-primary);
-      font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px;
-      transition: transform 220ms var(--spring-pop);
-    }
-    .banner-btn-share:active { transform: scale(0.94); }
-
-    /* Tactile Spring Keyboard */
     .keyboard { display: flex; flex-direction: column; gap: 6px; width: 100%; flex-shrink: 0; }
-    .key-row { display: flex; justify-content: center; gap: 5px; width: 100%; }
+    .key-row { display: flex; justify-content: center; gap: 5px; }
     .key {
-      flex: 1; height: 52px; border-radius: var(--radius-key); border: none;
-      background-color: var(--key-bg); color: var(--key-text); font-family: inherit;
-      font-size: 0.875rem; font-weight: 700; text-transform: uppercase; cursor: pointer;
+      flex: 1; height: 50px; border-radius: 6px; border: none; background: var(--key-bg); color: var(--key-text);
+      font-family: inherit; font-size: 0.86rem; font-weight: 700; text-transform: uppercase; cursor: pointer;
       display: flex; align-items: center; justify-content: center; touch-action: manipulation;
-      transition: transform 180ms var(--spring-pop), background-color 220ms ease, color 220ms ease;
     }
-    .key:active { background-color: var(--key-bg-active); transform: scale(0.9); }
-    .key.wide { flex: 1.55; font-size: 0.72rem; letter-spacing: 0.04em; }
+    .key:active { background: var(--key-bg-active); transform: scale(0.92); }
+    .key.wide { flex: 1.55; font-size: 0.72rem; }
     .key.spacer { flex: 0.5; pointer-events: none; background: transparent; }
-    .key[data-state="correct"] { background-color: var(--color-correct); color: var(--text-on-tile); }
-    .key[data-state="present"] { background-color: var(--color-present); color: var(--text-on-tile); }
-    .key[data-state="absent"] { background-color: var(--color-absent); color: var(--text-on-tile); }
+    .key[data-state="correct"] { background: var(--color-correct); color: #fff; }
+    .key[data-state="present"] { background: var(--color-present); color: #fff; }
+    .key[data-state="absent"] { background: var(--color-absent); color: #fff; }
 
-    /* Native @starting-style Modals with Smooth Entry & Exit */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(5px);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200;
-      opacity: 0;
-      transition: opacity 220ms var(--ease-out-expo), display 220ms allow-discrete;
     }
-    .modal-backdrop.open {
-      display: flex; opacity: 1;
-      @starting-style { opacity: 0; }
-    }
+    .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: 100%; max-width: 400px; max-height: 88dvh; overflow-y: auto;
+      width: 100%; max-width: 390px; max-height: 88dvh; overflow-y: auto;
       background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-card); padding: 20px; display: flex; flex-direction: column; gap: 16px; text-align: center;
-      transform: translateY(14px) scale(0.96);
-      transition: transform 280ms var(--spring-pop);
+      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 13px; text-align: center;
     }
-    .modal-backdrop.open .modal-card {
-      transform: translateY(0) scale(1);
-      @starting-style { transform: translateY(14px) scale(0.96); }
-    }
-
     .modal-header { display: flex; justify-content: space-between; align-items: center; }
-    .modal-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; text-transform: uppercase; }
-    .tab-bar { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-elevated); padding: 4px; border-radius: 10px; border: 1px solid var(--border-subtle); }
+    .modal-title { font-size: 1.1rem; font-weight: 800; text-transform: uppercase; }
+    .tab-bar { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-elevated); padding: 4px; border-radius: 10px; }
     .tab-btn {
-      height: 32px; border: none; border-radius: 7px; background: transparent; color: var(--text-secondary);
-      font-family: inherit; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; cursor: pointer;
-      transition: background-color 180ms ease, color 180ms ease;
+      height: 30px; border: none; border-radius: 7px; background: transparent; color: var(--text-secondary);
+      font-family: inherit; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; cursor: pointer;
     }
-    .tab-btn.active { background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-subtle); }
-    .section-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); text-align: left; }
+    .tab-btn.active { background: var(--bg-surface); color: var(--text-primary); }
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .stat-box { background: var(--bg-elevated); padding: 10px 4px; border-radius: 10px; }
-    .stat-val { font-size: 1.35rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .stat-lbl { font-size: 0.62rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-top: 4px; }
-    .dist-list { display: flex; flex-direction: column; gap: 6px; }
+    .stat-val { font-size: 1.3rem; font-weight: 800; }
+    .stat-lbl { font-size: 0.62rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-top: 3px; }
+    .dist-list { display: flex; flex-direction: column; gap: 5px; }
     .dist-row { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 700; }
-    .dist-num { width: 12px; text-align: right; color: var(--text-secondary); }
-    .dist-bar-wrap { flex: 1; display: flex; }
     .dist-bar {
-      min-width: 24px; height: 22px; background: var(--color-absent); color: #fff;
-      border-radius: 4px; padding: 0 8px; display: flex; align-items: center; justify-content: flex-end; font-size: 0.75rem; font-weight: 800;
-      transform-origin: left center;
-      animation: barGrow 420ms var(--ease-out-expo) both;
+      min-width: 24px; height: 21px; background: var(--color-absent); color: #fff;
+      border-radius: 4px; padding: 0 8px; display: flex; align-items: center; justify-content: flex-end; font-size: 0.74rem;
     }
     .dist-bar.highlight { background: var(--color-correct); }
-    @keyframes barGrow { from { transform: scaleX(0.2); opacity: 0.5; } to { transform: scaleX(1); opacity: 1; } }
-
     .emoji-preview {
       background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 12px;
-      padding: 12px; font-size: 1.1rem; line-height: 1.35; letter-spacing: 2px; white-space: pre-line; font-family: monospace;
+      padding: 12px; font-size: 1.05rem; line-height: 1.35; letter-spacing: 2px; white-space: pre-line; font-family: monospace;
     }
     .btn-row { display: flex; gap: 8px; }
     .btn-primary {
-      flex: 1; height: 46px; border-radius: var(--radius-pill); border: none; background: var(--color-correct);
-      color: #fff; font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      transition: transform 220ms var(--spring-pop);
+      flex: 1; height: 46px; border-radius: 999px; border: none; background: var(--color-correct);
+      color: #fff; font-family: inherit; font-size: 0.88rem; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn-primary:active { transform: scale(0.95); }
     .btn-secondary {
-      height: 46px; padding: 0 18px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated); color: var(--text-primary); font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
-      transition: transform 220ms var(--spring-pop);
+      height: 46px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated); color: var(--text-primary); font-family: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer;
     }
-    .btn-secondary:active { transform: scale(0.95); }
 
-    .history-scroll { display: flex; flex-direction: column; gap: 10px; max-height: 55dvh; overflow-y: auto; }
-    .history-empty { padding: 28px 12px; color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; background: var(--bg-elevated); border-radius: 12px; }
+    .custom-input {
+      width: 100%; height: 52px; border-radius: 12px; border: 2px solid var(--border-subtle);
+      background: var(--bg-elevated); color: var(--text-primary); font-family: inherit;
+      font-size: 1.45rem; font-weight: 800; letter-spacing: 0.25em; text-align: center;
+      text-transform: uppercase; outline: none; user-select: text;
+    }
+    .custom-input:focus { border-color: var(--color-correct); }
+    .note-input {
+      width: 100%; height: 42px; border-radius: 10px; border: 1.5px solid var(--border-subtle);
+      background: var(--bg-elevated); color: var(--text-primary); font-family: inherit;
+      font-size: 0.88rem; font-weight: 600; padding: 0 12px; outline: none; user-select: text;
+    }
+    .note-input:focus { border-color: var(--color-correct); }
+
+    .history-scroll { display: flex; flex-direction: column; gap: 8px; max-height: 52dvh; overflow-y: auto; }
     .history-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; padding: 10px 12px;
       background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 12px; text-align: left;
     }
-    .history-meta { display: flex; flex-direction: column; gap: 4px; }
-    .history-top { display: flex; align-items: center; gap: 6px; }
-    .history-num { font-size: 0.78rem; font-weight: 800; color: var(--text-secondary); }
-    .history-score { font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: var(--color-correct); color: #fff; }
-    .history-score.lost { background: var(--color-absent); }
-    .history-word { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
-    .history-guesses-txt { font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); }
-    .history-grid { display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
+    .h-grid { display: flex; flex-direction: column; gap: 3px; }
     .h-row { display: flex; gap: 3px; }
-    .h-cell { width: 11px; height: 11px; border-radius: 2.5px; background: var(--color-absent); }
+    .h-cell { width: 10px; height: 10px; border-radius: 2px; background: var(--color-absent); }
     .h-cell.correct { background: var(--color-correct); }
     .h-cell.present { background: var(--color-present); }
-    .help-text { text-align: left; font-size: 0.85rem; line-height: 1.45; color: var(--text-secondary); }
-    .mini-row { display: flex; gap: 5px; margin: 8px 0 4px; }
-    .mini-tile { width: 34px; height: 34px; border-radius: 6px; border: 1.5px solid var(--border-subtle); display: flex; align-items: center; justify-content: center; font-weight: 800; }
-    .mini-tile.correct { background: var(--color-correct); border-color: var(--color-correct); color: #fff; }
-    .mini-tile.present { background: var(--color-present); border-color: var(--color-present); color: #fff; }
-    .mini-tile.absent { background: var(--color-absent); border-color: var(--color-absent); color: #fff; }
-
-    /* Accessibility: Respect Reduced Motion */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 1ms !important;
-        transition-duration: 1ms !important;
-      }
-    }
+    .help-text { text-align: left; font-size: 0.84rem; line-height: 1.45; color: var(--text-secondary); }
   </style>
 </head>
 <body>
@@ -334,42 +212,81 @@
   <header>
     <div class="brand">
       <h1>Wordle</h1>
-      <button class="num-chip" id="puzzleChip" title="View Past Wordles">
-        <span id="puzzleNumber">#1</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
+      <button class="num-chip" id="puzzleChip" title="Past Wordles"><span id="puzzleNumber">#1</span> ▾</button>
     </div>
     <div class="header-actions">
+      <button class="icon-btn" id="createBtn" title="Make or Open Custom Wordle">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
       <button class="icon-btn" id="helpBtn" title="How to Play">?</button>
       <button class="icon-btn" id="contrastBtn" title="High Contrast">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
-      <button class="icon-btn" id="statsBtn" title="Statistics">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <button class="icon-btn" id="statsBtn" title="Stats">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
       </button>
       <button class="icon-btn" id="themeBtn" title="Theme">
-        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
     </div>
   </header>
 
   <main class="board-wrapper">
+    <div class="sender-pill" id="senderBanner">
+      <span class="heart">✦</span>
+      <span id="senderBannerText">Wordle from a friend</span>
+      <span class="clue-tag" id="senderBannerClue" style="display:none;"></span>
+    </div>
+
     <div class="board" id="board"></div>
+
     <div class="next-banner" id="nextBanner">
-      <button class="banner-btn-share" id="bannerShareBtn">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        Share
-      </button>
-      <button class="banner-btn-next" id="bannerNextBtn">
-        Next Wordle
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </button>
+      <button class="pill-btn" id="bannerShareBtn">Share Result</button>
+      <button class="pill-btn primary" id="bannerNextBtn">Next Wordle →</button>
     </div>
   </main>
 
   <section class="keyboard" id="keyboard"></section>
 </div>
 
+<!-- MAKE YOUR OWN / PASTE LINK MODAL -->
+<div class="modal-backdrop" id="createModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span class="modal-title" id="createModalTitle">Make Your Own</span>
+      <button class="icon-btn" data-close="createModal">✕</button>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabMake">Create Link</button>
+      <button class="tab-btn" id="tabOpenLink">Paste Link</button>
+    </div>
+
+    <div id="viewMake" style="display:flex; flex-direction:column; gap:11px;">
+      <p class="help-text">Pick a <strong>5-letter word</strong> and add your name so your friend knows who sent it!</p>
+      <input class="custom-input" id="customWordInput" type="text" maxlength="5" placeholder="WORDS" autocomplete="off" />
+      <input class="note-input" id="customSenderInput" type="text" maxlength="25" placeholder="Your name (e.g. Nick)" />
+      <input class="note-input" id="customHintInput" type="text" maxlength="35" placeholder="Optional clue (e.g. Our favorite food)" />
+      <div class="btn-row">
+        <button class="btn-primary" id="sendCustomBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span id="sendCustomBtnLabel">Send Challenge</span>
+        </button>
+        <button class="btn-secondary" id="playCustomBtn">Test</button>
+      </div>
+    </div>
+
+    <div id="viewOpenLink" style="display:none; flex-direction:column; gap:11px;">
+      <p class="help-text">Someone send you a Wordle link? Paste the link or challenge code below to play it right here:</p>
+      <input class="note-input" id="pasteLinkInput" type="text" placeholder="Paste https://nickkubiez.github.io/wordle/?c=..." autocomplete="off" />
+      <div class="btn-row">
+        <button class="btn-primary" id="loadPastedBtn">Play Friend's Wordle →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS & PAST WORDLES MODAL -->
 <div class="modal-backdrop" id="statsModal">
   <div class="modal-card">
     <div class="modal-header">
@@ -380,619 +297,562 @@
       <button class="tab-btn active" id="tabStats">Overview</button>
       <button class="tab-btn" id="tabHistory">Past Wordles</button>
     </div>
-    <div id="viewStats" style="display:flex; flex-direction:column; gap:14px;">
+    <div id="viewStats" style="display:flex; flex-direction:column; gap:12px;">
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-val" id="statPlayed">0</div><div class="stat-lbl">Played</div></div>
         <div class="stat-box"><div class="stat-val" id="statWinPct">0</div><div class="stat-lbl">Win %</div></div>
         <div class="stat-box"><div class="stat-val" id="statStreak">0</div><div class="stat-lbl">Streak</div></div>
         <div class="stat-box"><div class="stat-val" id="statMax">0</div><div class="stat-lbl">Max</div></div>
       </div>
-      <div class="section-label">Guess Distribution</div>
       <div class="dist-list" id="distList"></div>
-      <div id="shareSection" style="display:none; flex-direction:column; gap:12px;">
+      <div id="shareSection" style="display:none; flex-direction:column; gap:10px;">
         <div class="emoji-preview" id="emojiPreview"></div>
         <div class="btn-row">
-          <button class="btn-primary" id="shareBtn">Share / Copy</button>
+          <button class="btn-primary" id="shareBtn">Share Emoji Grid</button>
           <button class="btn-secondary" id="newGameBtn">Next Word</button>
         </div>
       </div>
     </div>
-    <div id="viewHistory" style="display:none; flex-direction:column; gap:10px;">
+    <div id="viewHistory" style="display:none; flex-direction:column; gap:8px;">
       <div class="history-scroll" id="historyList"></div>
     </div>
   </div>
 </div>
 
+<!-- HELP MODAL -->
 <div class="modal-backdrop" id="helpModal">
   <div class="modal-card">
     <div class="modal-header">
       <span class="modal-title">How To Play</span>
       <button class="icon-btn" data-close="helpModal">✕</button>
     </div>
-    <div class="help-text">Guess the <strong>WORDLE</strong> in 6 tries. Each guess must be a valid 5-letter English word.</div>
-    <div>
-      <div class="mini-row"><div class="mini-tile correct">W</div><div class="mini-tile">E</div><div class="mini-tile">A</div><div class="mini-tile">R</div><div class="mini-tile">Y</div></div>
-      <div class="help-text"><strong>W</strong> is in the word and in the correct spot.</div>
-      <div class="mini-row"><div class="mini-tile">P</div><div class="mini-tile present">I</div><div class="mini-tile">L</div><div class="mini-tile">O</div><div class="mini-tile">T</div></div>
-      <div class="help-text"><strong>I</strong> is in the word but in the wrong spot.</div>
-      <div class="mini-row"><div class="mini-tile">V</div><div class="mini-tile">A</div><div class="mini-tile">G</div><div class="mini-tile absent">U</div><div class="mini-tile">E</div></div>
-      <div class="help-text"><strong>U</strong> is not in the word in any spot.</div>
+    <div class="help-text">
+      Guess the 5-letter word in 6 tries.<br><br>
+      🟩 <strong>Green:</strong> Right letter, right spot.<br>
+      🟨 <strong>Yellow:</strong> Right letter, wrong spot.<br>
+      ⬛ <strong>Gray:</strong> Letter not in word.<br><br>
+      Tap <strong>+</strong> in the top bar to make your own Wordle or paste a challenge link from a friend!
     </div>
   </div>
 </div>
 
 <script>
-  const OFFLINE_TARGETS = [
+  const SITE_BASE_URL = "https://nickkubiez.github.io/wordle/";
+
+  const WORDS = [
     "ABIDE","ABOUT","ABOVE","ACORN","ACTOR","ACUTE","ADAPT","ADMIT","ADOPT","ADULT",
     "AFTER","AGAIN","AGENT","AGILE","AGREE","AHEAD","ALARM","ALBUM","ALERT","ALIEN",
-    "ALIGN","ALIVE","ALLEY","ALLOW","ALONE","ALONG","ALTER","AMBER","AMONG","ANGEL",
-    "ANGER","ANGLE","ANGRY","ANKLE","APPLE","APPLY","ARENA","ARGUE","ARISE","ARMOR",
-    "AROMA","ARRAY","ARROW","ASSET","ATLAS","ATTIC","AUDIO","AUDIT","AVOID","AWAKE",
-    "AWARD","AWARE","BADGE","BAKER","BASIC","BASIN","BEACH","BEARD","BEAST","BEGIN",
-    "BEING","BELOW","BENCH","BERRY","BIRTH","BLACK","BLADE","BLAME","BLANK","BLAST",
-    "BLAZE","BLEND","BLESS","BLIND","BLOCK","BLOOM","BOARD","BOAST","BONUS","BOOST",
-    "BOUND","BRAIN","BRAKE","BRAND","BRAVE","BREAD","BREAK","BREED","BRICK","BRIDE",
-    "BRIEF","BRING","BROAD","BROKE","BROWN","BRUSH","BUILD","BUILT","BURST","CABIN",
-    "CABLE","CAMEL","CANDY","CARGO","CARRY","CATCH","CAUSE","CEDAR","CHAIN","CHAIR",
-    "CHALK","CHARM","CHART","CHASE","CHEAP","CHECK","CHEEK","CHESS","CHEST","CHIEF",
-    "CHILD","CHILL","CHOIR","CHOSE","CIVIC","CLAIM","CLASS","CLEAN","CLEAR","CLERK",
-    "CLICK","CLIFF","CLIMB","CLOCK","CLOSE","CLOTH","CLOUD","COACH","COAST","COLOR",
-    "CORAL","COUCH","COUGH","COULD","COUNT","COURT","COVER","CRAFT","CRANE","CRASH",
-    "CREAM","CREST","CRISP","CROSS","CROWD","CROWN","CRUSH","CURVE","CYCLE","DAILY",
-    "DANCE","DEALT","DELAY","DELTA","DEPTH","DIARY","DRAFT","DRAIN","DRAMA","DREAM",
-    "DRESS","DRIFT","DRINK","DRIVE","EAGER","EARLY","EARTH","ELITE","EMPTY","ENEMY",
-    "ENJOY","ENTER","ENTRY","EQUAL","ERROR","EVENT","EXACT","EXTRA","FAITH","FALSE",
-    "FAULT","FEAST","FIBER","FIELD","FINAL","FIRST","FLAME","FLASH","FLEET","FLOAT",
-    "FLOOR","FLORA","FLUID","FOCUS","FORCE","FORGE","FORTH","FOUND","FRAME","FRESH",
-    "FRONT","FROST","FRUIT","GIANT","GLASS","GLIDE","GLOBE","GLORY","GRACE","GRADE",
-    "GRAIN","GRAND","GRANT","GRAPE","GRAPH","GRASP","GRASS","GREAT","GREEN","GROUP",
-    "GUARD","GUESS","GUEST","GUIDE","HABIT","HAPPY","HEART","HEAVY","HONEY","HORSE",
-    "HOTEL","HOUSE","HUMAN","HUMOR","IDEAL","IMAGE","INDEX","INNER","INPUT","IVORY",
-    "JOINT","JUDGE","JUICE","KNIFE","KNOWN","LABEL","LARGE","LASER","LATER","LAUGH",
-    "LAYER","LEARN","LEAST","LEAVE","LEGAL","LEMON","LEVEL","LIGHT","LIMIT","LOCAL",
-    "LOGIC","LUCID","LUCKY","LUNCH","MAGIC","MAJOR","MAKER","MARCH","MATCH","MEDAL",
-    "MEDIA","METAL","MIGHT","MINOR","MODEL","MONEY","MONTH","MORAL","MOTOR","MOUNT",
-    "MOUSE","MOUTH","MOVIE","MUSIC","NERVE","NEVER","NIGHT","NOBLE","NOISE","NORTH",
-    "NOVEL","NURSE","OCEAN","OFFER","OLIVE","ONION","ORBIT","ORDER","OTHER","OUTER",
+    "ALIVE","ALLOW","ALONE","ALONG","ALTER","AMBER","AMONG","ANGEL","ANGER","ANGLE",
+    "ANGRY","APPLE","APPLY","ARENA","ARGUE","ARISE","ARMOR","ARROW","ASSET","AUDIO",
+    "AVOID","AWAKE","AWARD","AWARE","BADGE","BAKER","BASIC","BEACH","BEARD","BEAST",
+    "BEGIN","BEING","BELOW","BENCH","BIRTH","BLACK","BLADE","BLAME","BLANK","BLAST",
+    "BLAZE","BLEND","BLIND","BLOCK","BLOOM","BOARD","BOAST","BONUS","BOOST","BOUND",
+    "BRAIN","BRAKE","BRAND","BRAVE","BREAD","BREAK","BRICK","BRIDE","BRIEF","BRING",
+    "BROAD","BROKE","BROWN","BRUSH","BUILD","BUILT","CABIN","CABLE","CAMEL","CANDY",
+    "CARRY","CATCH","CAUSE","CHAIN","CHAIR","CHARM","CHART","CHASE","CHEAP","CHECK",
+    "CHESS","CHEST","CHIEF","CHILD","CHILL","CHOSE","CLAIM","CLASS","CLEAN","CLEAR",
+    "CLIMB","CLOCK","CLOSE","CLOUD","COACH","COAST","COLOR","CORAL","COULD","COUNT",
+    "COURT","COVER","CRAFT","CRANE","CRASH","CREAM","CREST","CRISP","CROSS","CROWD",
+    "CROWN","CURVE","CYCLE","DAILY","DANCE","DEALT","DELAY","DELTA","DEPTH","DRAFT",
+    "DRAMA","DREAM","DRESS","DRINK","DRIVE","EAGER","EARLY","EARTH","ELITE","EMPTY",
+    "ENEMY","ENJOY","ENTER","EQUAL","ERROR","EVENT","EXACT","EXTRA","FAITH","FALSE",
+    "FAULT","FEAST","FIELD","FINAL","FIRST","FLAME","FLASH","FLEET","FLOAT","FLOOR",
+    "FLUID","FOCUS","FORCE","FORTH","FOUND","FRAME","FRESH","FRONT","FROST","FRUIT",
+    "GIANT","GLASS","GLIDE","GLOBE","GLORY","GRACE","GRADE","GRAIN","GRAND","GRANT",
+    "GRAPE","GRASS","GREAT","GREEN","GROUP","GUARD","GUESS","GUEST","GUIDE","HABIT",
+    "HAPPY","HEART","HEAVY","HONEY","HORSE","HOTEL","HOUSE","HUMAN","IDEAL","IMAGE",
+    "INDEX","INNER","INPUT","IVORY","JOINT","JUDGE","JUICE","KNIFE","KNOWN","LABEL",
+    "LARGE","LASER","LATER","LAUGH","LAYER","LEARN","LEAST","LEAVE","LEGAL","LEMON",
+    "LEVEL","LIGHT","LIMIT","LOCAL","LOGIC","LUCID","LUCKY","LUNCH","MAGIC","MAJOR",
+    "MAKER","MARCH","MATCH","MEDAL","MEDIA","METAL","MIGHT","MODEL","MONEY","MONTH",
+    "MORAL","MOTOR","MOUNT","MOUSE","MOUTH","MOVIE","MUSIC","NEVER","NIGHT","NOBLE",
+    "NOISE","NORTH","NOVEL","NURSE","OCEAN","OFFER","OLIVE","ORBIT","ORDER","OTHER",
     "PAINT","PANEL","PAPER","PARTY","PEACE","PEACH","PEARL","PHASE","PHONE","PHOTO",
     "PIANO","PIECE","PILOT","PITCH","PIXEL","PLACE","PLAIN","PLANE","PLANT","PLATE",
-    "POINT","POWER","PRESS","PRICE","PRIDE","PRIME","PRINT","PRIOR","PRISM","PRIZE",
-    "PROOF","PROUD","PROVE","PULSE","QUEEN","QUEST","QUICK","QUIET","QUITE","RADIO",
-    "RAISE","RANGE","RAPID","RATIO","REACH","REACT","READY","REALM","RIDER","RIDGE",
-    "RIGHT","RIVER","ROAST","ROBOT","ROUGH","ROUND","ROUTE","ROYAL","SCALE","SCENE",
-    "SCOPE","SCORE","SENSE","SERVE","SHADE","SHAKE","SHAPE","SHARE","SHARP","SHEET",
-    "SHELF","SHELL","SHIFT","SHINE","SHIRT","SHOCK","SHORE","SHORT","SIGHT","SKILL",
-    "SLATE","SLEEP","SLIDE","SMALL","SMART","SMILE","SMOKE","SOLAR","SOLID","SOLVE",
-    "SOUND","SOUTH","SPACE","SPARE","SPARK","SPEAK","SPEED","SPEND","SPICE","SPINE",
-    "SPLIT","SPORT","STAGE","STAND","STARE","START","STATE","STEAM","STEEL","STICK",
-    "STILL","STONE","STORE","STORM","STORY","STUDY","STYLE","SUGAR","SUITE","SUPER",
-    "SWIFT","TABLE","TASTE","TEACH","THANK","THEME","THERE","THICK","THING","THINK",
-    "THIRD","THREE","TIGER","TIGHT","TITLE","TODAY","TOPIC","TOTAL","TOUCH","TOUGH",
-    "TOWER","TRACE","TRACK","TRADE","TRAIN","TREAT","TREND","TRIAL","TRUST","TRUTH",
-    "UNCLE","UNDER","UNION","UNITY","UPPER","URBAN","USUAL","VALID","VALUE","VIDEO",
-    "VISIT","VITAL","VIVID","VOICE","WATCH","WATER","WHEEL","WHERE","WHILE","WHITE",
-    "WHOLE","WORLD","WORTH","WRITE","YIELD","YOUNG","YOUTH"
+    "POINT","POWER","PRESS","PRICE","PRIDE","PRIME","PRINT","PRISM","PRIZE","PROOF",
+    "PROUD","PROVE","PULSE","QUEEN","QUEST","QUICK","QUIET","QUITE","RADIO","RAISE",
+    "RANGE","RAPID","RATIO","REACH","REACT","READY","RIGHT","RIVER","ROAST","ROBOT",
+    "ROUGH","ROUND","ROUTE","ROYAL","SCALE","SCENE","SCOPE","SCORE","SENSE","SERVE",
+    "SHADE","SHAKE","SHAPE","SHARE","SHARP","SHEET","SHELF","SHELL","SHIFT","SHINE",
+    "SHIRT","SHOCK","SHORE","SHORT","SIGHT","SKILL","SLATE","SLEEP","SLIDE","SMALL",
+    "SMART","SMILE","SMOKE","SOLAR","SOLID","SOLVE","SOUND","SOUTH","SPACE","SPARE",
+    "SPARK","SPEAK","SPEED","SPEND","SPICE","SPINE","SPLIT","SPORT","STAGE","STAND",
+    "STARE","START","STATE","STEAM","STEEL","STICK","STILL","STONE","STORE","STORM",
+    "STORY","STUDY","STYLE","SUGAR","SUITE","SUPER","SWIFT","TABLE","TASTE","TEACH",
+    "THANK","THEME","THERE","THICK","THING","THINK","THIRD","THREE","TIGER","TIGHT",
+    "TITLE","TODAY","TOPIC","TOTAL","TOUCH","TOUGH","TOWER","TRACE","TRACK","TRADE",
+    "TRAIN","TREAT","TREND","TRIAL","TRUST","TRUTH","UNCLE","UNDER","UNION","UNITY",
+    "UPPER","URBAN","USUAL","VALID","VALUE","VIDEO","VISIT","VITAL","VIVID","VOICE",
+    "WATCH","WATER","WHEEL","WHERE","WHILE","WHITE","WHOLE","WORLD","WORTH","WRITE",
+    "YIELD","YOUNG","YOUTH"
   ];
+  const WORD_SET = new Set(WORDS);
+  const cache = new Map();
 
-  const OFFLINE_VALID = new Set(OFFLINE_TARGETS);
-  const checkedWordsCache = new Map();
+  const isMobileDevice = () => {
+    const uaMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const ipadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    const coarseSmall = window.matchMedia?.('(pointer: coarse)').matches && window.innerWidth <= 1024;
+    return uaMobile || ipadOS || coarseSmall;
+  };
 
   const store = {
-    get(key, fallback) {
-      try { const v = localStorage.getItem(key); return v !== null ? JSON.parse(v) : fallback; }
-      catch { return fallback; }
-    },
-    set(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-    }
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
   };
 
   let stats = store.get('w27_stats', { played: 0, wins: 0, streak: 0, max: 0, dist: [0,0,0,0,0,0] });
   let historyLog = store.get('w27_history', []);
-  let usedTargets = new Set(store.get('w27_usedTargets', []));
+  let currentPuzzleNumber = historyLog.length + 1;
+  let isCustomGame = false;
+  let customSender = '';
+  let customClue = '';
+  let targetWord = WORDS[Math.floor(Math.random() * WORDS.length)];
+  let currentRow = 0, currentCol = 0, currentGuess = '', guesses = [], evaluations = [], gameOver = false, isAnimating = false, lastWinGuessCount = null;
 
-  async function pickRandomTargetWord() {
-    const pickOffline = () => {
-      let candidates = OFFLINE_TARGETS.filter(w => !usedTargets.has(w));
-      if (!candidates.length) {
-        usedTargets.clear();
-        candidates = OFFLINE_TARGETS;
-      }
-      return candidates[Math.floor(Math.random() * candidates.length)];
-    };
+  function toUrlSafeB64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function fromUrlSafeB64(b64) {
+    let norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+    while (norm.length % 4) norm += '=';
+    const bin = atob(norm);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
 
-    if (!navigator.onLine) return pickOffline();
+  function encodeChallenge(word, sender, clue) {
+    return toUrlSafeB64(JSON.stringify({
+      w: word.toUpperCase(),
+      s: (sender || '').trim(),
+      c: (clue || '').trim()
+    }));
+  }
+
+  function parseChallengeInput(raw) {
+    if (!raw) return null;
+    const cleaned = raw.trim();
+    let token = '';
+    const match = cleaned.match(/(?:[?&#]c=)([A-Za-z0-9\-_+/=]+)/);
+    if (match) token = match[1];
+    else if (/^[A-Za-z0-9\-_+/=]{8,}$/.test(cleaned)) token = cleaned;
+    if (!token) return null;
 
     try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 1600);
-      const res = await fetch('https://random-word-api.herokuapp.com/word?length=5', { signal: ctrl.signal });
-      clearTimeout(timer);
-      if (res.ok) {
-        const data = await res.json();
-        const candidate = (data && data[0] || '').toUpperCase().trim();
-        if (/^[A-Z]{5}$/.test(candidate) && !usedTargets.has(candidate)) {
-          const valid = await isValidWord(candidate);
-          if (valid) return candidate;
-        }
+      const obj = JSON.parse(fromUrlSafeB64(token));
+      if (obj && /^[A-Z]{5}$/.test(obj.w)) {
+        return { w: obj.w, s: obj.s || '', c: obj.c || '' };
       }
     } catch {}
-    return pickOffline();
+    return null;
   }
 
   async function isValidWord(word) {
-    if (OFFLINE_VALID.has(word)) return true;
-    if (checkedWordsCache.has(word)) return checkedWordsCache.get(word);
+    if (WORD_SET.has(word) || word === targetWord) return true;
+    if (cache.has(word)) return cache.get(word);
     if (!/[AEIOUY]/.test(word)) return false;
     if (!navigator.onLine) return true;
-
     try {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 1800);
-      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word.toLowerCase()}`, {
-        signal: ctrl.signal
-      });
-      clearTimeout(timer);
-      if (res.status === 200) { checkedWordsCache.set(word, true); return true; }
-      if (res.status === 404) { checkedWordsCache.set(word, false); return false; }
-      return true;
-    } catch {
-      return true;
+      setTimeout(() => ctrl.abort(), 1600);
+      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word.toLowerCase()}`, { signal: ctrl.signal });
+      if (res.status === 200) { cache.set(word, true); return true; }
+      if (res.status === 404) { cache.set(word, false); return false; }
+    } catch {}
+    return true;
+  }
+
+  async function pickRandomWord() {
+    if (navigator.onLine) {
+      try {
+        const ctrl = new AbortController();
+        setTimeout(() => ctrl.abort(), 1400);
+        const res = await fetch('https://random-word-api.herokuapp.com/word?length=5', { signal: ctrl.signal });
+        if (res.ok) {
+          const [w] = await res.json();
+          const up = (w || '').toUpperCase().trim();
+          if (/^[A-Z]{5}$/.test(up) && await isValidWord(up)) return up;
+        }
+      } catch {}
     }
+    return WORDS[Math.floor(Math.random() * WORDS.length)];
   }
 
-  let currentPuzzleNumber = historyLog.length + 1;
-  let targetWord = OFFLINE_TARGETS[Math.floor(Math.random() * OFFLINE_TARGETS.length)];
-  let currentRow = 0;
-  let currentCol = 0;
-  let currentGuess = '';
-  let guesses = [];
-  let evaluations = [];
-  let gameOver = false;
-  let isAnimating = false;
-  let inputBuffer = [];
-  let lastWinGuessCount = null;
-
-  function haptic(pattern = 10) {
-    if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch {} }
-  }
-
-  const themeBtn = document.getElementById('themeBtn');
-  const themeIcon = document.getElementById('themeIcon');
-  const contrastBtn = document.getElementById('contrastBtn');
-  const nextBanner = document.getElementById('nextBanner');
-
-  function syncPostGameBanner() {
-    nextBanner.classList.toggle('visible', gameOver);
-  }
-
-  function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    store.set('w27_theme', theme);
-    themeIcon.innerHTML = theme === 'dark'
-      ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+  const themeBtn = document.getElementById('themeBtn'), themeIcon = document.getElementById('themeIcon'), contrastBtn = document.getElementById('contrastBtn');
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t); store.set('w27_theme', t);
+    themeIcon.innerHTML = t === 'dark'
+      ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>'
       : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
   }
-
-  function applyContrast(mode) {
-    document.documentElement.setAttribute('data-contrast', mode);
-    store.set('w27_contrast', mode);
-    contrastBtn.classList.toggle('active-pill', mode === 'high');
-    if (gameOver) document.getElementById('emojiPreview').textContent = buildShareText();
+  function applyContrast(m) {
+    document.documentElement.setAttribute('data-contrast', m); store.set('w27_contrast', m);
+    contrastBtn.classList.toggle('active-pill', m === 'high');
   }
-
-  applyTheme(store.get('w27_theme', (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')));
+  applyTheme(store.get('w27_theme', window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   applyContrast(store.get('w27_contrast', 'normal'));
-
-  themeBtn.addEventListener('click', () => {
-    haptic(12);
-    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    if (gameOver) document.getElementById('emojiPreview').textContent = buildShareText();
-  });
-
-  contrastBtn.addEventListener('click', () => {
-    haptic(12);
+  themeBtn.onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  contrastBtn.onclick = () => {
     const next = document.documentElement.getAttribute('data-contrast') === 'high' ? 'normal' : 'high';
-    applyContrast(next);
-    showToast(next === 'high' ? 'High contrast ON' : 'High contrast OFF');
-  });
+    applyContrast(next); showToast(next === 'high' ? 'High contrast ON' : 'High contrast OFF');
+  };
 
-  const boardEl = document.getElementById('board');
-  const keyboardEl = document.getElementById('keyboard');
-  const puzzleNumberEl = document.getElementById('puzzleNumber');
+  const boardEl = document.getElementById('board'), keyboardEl = document.getElementById('keyboard'), puzzleChip = document.getElementById('puzzleChip');
 
-  function updatePuzzleChip() { puzzleNumberEl.textContent = `#${currentPuzzleNumber}`; }
+  function updateHeaderAndBanner() {
+    const numEl = document.getElementById('puzzleNumber');
+    const banner = document.getElementById('senderBanner');
+    const bannerText = document.getElementById('senderBannerText');
+    const bannerClue = document.getElementById('senderBannerClue');
+
+    if (isCustomGame) {
+      puzzleChip.classList.add('custom');
+      numEl.textContent = 'CUSTOM';
+      banner.classList.add('visible');
+      bannerText.textContent = customSender ? `Custom Wordle from ${customSender}` : 'Custom Wordle Challenge';
+      if (customClue) {
+        bannerClue.style.display = 'inline';
+        bannerClue.textContent = `Clue: ${customClue}`;
+      } else {
+        bannerClue.style.display = 'none';
+      }
+    } else {
+      puzzleChip.classList.remove('custom');
+      numEl.textContent = `#${currentPuzzleNumber}`;
+      banner.classList.remove('visible');
+    }
+  }
 
   function updateCursor() {
     document.querySelectorAll('.tile.cursor').forEach(t => t.classList.remove('cursor'));
-    if (!gameOver && currentRow < 6 && currentCol < 5) {
-      const activeTile = document.getElementById(`tile-${currentRow}-${currentCol}`);
-      if (activeTile) activeTile.classList.add('cursor');
-    }
+    if (!gameOver && currentRow < 6 && currentCol < 5) document.getElementById(`tile-${currentRow}-${currentCol}`)?.classList.add('cursor');
   }
-
   function initBoard() {
-    updatePuzzleChip();
-    syncPostGameBanner();
+    updateHeaderAndBanner();
+    document.getElementById('nextBanner').classList.toggle('visible', gameOver);
     boardEl.innerHTML = '';
     for (let r = 0; r < 6; r++) {
-      const row = document.createElement('div');
-      row.className = 'row';
-      row.id = `row-${r}`;
+      const row = document.createElement('div'); row.className = 'row'; row.id = `row-${r}`;
       for (let c = 0; c < 5; c++) {
-        const tile = document.createElement('div');
-        tile.className = 'tile';
-        tile.id = `tile-${r}-${c}`;
-        tile.style.setProperty('--i', c);
+        const tile = document.createElement('div'); tile.className = 'tile'; tile.id = `tile-${r}-${c}`; tile.style.setProperty('--i', c);
         row.appendChild(tile);
       }
       boardEl.appendChild(row);
     }
     updateCursor();
   }
-
-  const KEY_ROWS = [
-    ['Q','W','E','R','T','Y','U','I','O','P'],
-    ['SPACER','A','S','D','F','G','H','J','K','L','SPACER'],
-    ['ENTER','Z','X','C','V','B','N','M','BACK']
-  ];
-
   function initKeyboard() {
     keyboardEl.innerHTML = '';
-    KEY_ROWS.forEach(rowKeys => {
-      const rowEl = document.createElement('div');
-      rowEl.className = 'key-row';
-      rowKeys.forEach(k => {
-        if (k === 'SPACER') {
-          const sp = document.createElement('div');
-          sp.className = 'key spacer';
-          rowEl.appendChild(sp);
-          return;
-        }
-        const btn = document.createElement('button');
-        btn.className = 'key';
-        btn.dataset.key = k;
-        if (k === 'ENTER' || k === 'BACK') btn.classList.add('wide');
-        btn.innerHTML = k === 'BACK'
-          ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>'
-          : k;
-        btn.addEventListener('click', () => queueInput(k));
-        rowEl.appendChild(btn);
+    [['Q','W','E','R','T','Y','U','I','O','P'],['SP','A','S','D','F','G','H','J','K','L','SP'],['ENTER','Z','X','C','V','B','N','M','BACK']].forEach(keys => {
+      const row = document.createElement('div'); row.className = 'key-row';
+      keys.forEach(k => {
+        if (k === 'SP') { const s = document.createElement('div'); s.className = 'key spacer'; row.appendChild(s); return; }
+        const b = document.createElement('button'); b.className = 'key' + (k.length > 1 ? ' wide' : ''); b.dataset.key = k;
+        b.textContent = k === 'BACK' ? '⌫' : k;
+        b.onclick = () => handleInput(k);
+        row.appendChild(b);
       });
-      keyboardEl.appendChild(rowEl);
+      keyboardEl.appendChild(row);
     });
   }
 
-  function saveActiveGame() {
-    store.set('w27_active', { puzzleNumber: currentPuzzleNumber, targetWord, guesses, evaluations, gameOver, lastWinGuessCount });
+  function showToast(msg, ms = 1600) {
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+    document.getElementById('toastContainer').appendChild(t);
+    setTimeout(() => t.remove(), ms);
   }
 
-  async function bootGame() {
-    initBoard();
-    initKeyboard();
-    const saved = store.get('w27_active', null);
-    if (saved && saved.targetWord) {
-      currentPuzzleNumber = saved.puzzleNumber || (historyLog.length + 1);
-      targetWord = saved.targetWord;
-      guesses = saved.guesses || [];
-      evaluations = saved.evaluations || [];
-      gameOver = !!saved.gameOver;
-      lastWinGuessCount = saved.lastWinGuessCount || null;
-      currentRow = guesses.length;
-      updatePuzzleChip();
-      syncPostGameBanner();
-      guesses.forEach((guess, r) => {
-        const evalRow = evaluations[r];
-        for (let c = 0; c < 5; c++) {
-          const tile = document.getElementById(`tile-${r}-${c}`);
-          tile.textContent = guess[c];
-          tile.setAttribute('data-state', evalRow[c]);
-          updateKeyState(guess[c], evalRow[c]);
-        }
-      });
-      updateCursor();
-    } else {
-      targetWord = await pickRandomTargetWord();
-      saveActiveGame();
-    }
-  }
-
-  function showToast(msg, duration = 1500) {
-    const container = document.getElementById('toastContainer');
-    const toast = document.createElement('div');
-    toast.className = 'toast';
-    toast.textContent = msg;
-    container.appendChild(toast);
-    setTimeout(() => {
-      toast.classList.add('leaving');
-      setTimeout(() => toast.remove(), 190);
-    }, duration);
-  }
-
-  function queueInput(key) {
-    if (gameOver) {
-      if (key === 'ENTER') startNextWordle();
-      return;
-    }
-    if (isAnimating) { if (inputBuffer.length < 6) inputBuffer.push(key); return; }
-    handleInput(key);
-  }
-
-  function flushInputBuffer() {
-    while (inputBuffer.length > 0 && !isAnimating && !gameOver) handleInput(inputBuffer.shift());
-  }
-
-  function handleInput(key) {
-    if (gameOver || isAnimating) return;
-    if (key === 'BACK' || key === 'BACKSPACE') {
+  function handleInput(k) {
+    if (gameOver) { if (k === 'ENTER') startNextWordle(); return; }
+    if (isAnimating) return;
+    if (k === 'BACK' || k === 'BACKSPACE') {
       if (currentCol > 0) {
-        haptic(8);
-        currentCol--;
-        currentGuess = currentGuess.slice(0, -1);
+        currentCol--; currentGuess = currentGuess.slice(0, -1);
         const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
-        tile.textContent = '';
-        tile.removeAttribute('data-state');
-        updateCursor();
+        tile.textContent = ''; tile.removeAttribute('data-state'); updateCursor();
       }
       return;
     }
-    if (key === 'ENTER') { submitGuess(); return; }
-    if (/^[A-Z]$/.test(key) && currentCol < 5) {
-      haptic(8);
+    if (k === 'ENTER') { submitGuess(); return; }
+    if (/^[A-Z]$/.test(k) && currentCol < 5) {
       const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
-      tile.textContent = key;
-      tile.setAttribute('data-state', 'tbd');
-      currentGuess += key;
-      currentCol++;
-      updateCursor();
+      tile.textContent = k; tile.setAttribute('data-state', 'tbd');
+      currentGuess += k; currentCol++; updateCursor();
     }
   }
 
   function evaluateGuess(guess, target) {
-    const result = Array(5).fill('absent');
-    const targetLetters = target.split('');
-    const guessLetters = guess.split('');
-    const used = Array(5).fill(false);
-
+    const res = Array(5).fill('absent'), t = target.split(''), g = guess.split(''), used = Array(5).fill(false);
+    for (let i = 0; i < 5; i++) if (g[i] === t[i]) { res[i] = 'correct'; used[i] = true; }
     for (let i = 0; i < 5; i++) {
-      if (guessLetters[i] === targetLetters[i]) { result[i] = 'correct'; used[i] = true; }
+      if (res[i] === 'correct') continue;
+      for (let j = 0; j < 5; j++) if (!used[j] && g[i] === t[j]) { res[i] = 'present'; used[j] = true; break; }
     }
-    for (let i = 0; i < 5; i++) {
-      if (result[i] === 'correct') continue;
-      for (let j = 0; j < 5; j++) {
-        if (!used[j] && guessLetters[i] === targetLetters[j]) { result[i] = 'present'; used[j] = true; break; }
-      }
-    }
-    return result;
-  }
-
-  function triggerRowShake(msg) {
-    haptic([25, 35, 25]);
-    const row = document.getElementById(`row-${currentRow}`);
-    row.classList.remove('shake');
-    void row.offsetWidth;
-    row.classList.add('shake');
-    showToast(msg);
+    return res;
   }
 
   async function submitGuess() {
-    if (currentCol < 5) { triggerRowShake('Not enough letters'); return; }
+    if (currentCol < 5) { shakeRow('Not enough letters'); return; }
     isAnimating = true;
-    const valid = await isValidWord(currentGuess);
-    if (!valid) { isAnimating = false; triggerRowShake('Not in word list'); return; }
+    if (!(await isValidWord(currentGuess))) { isAnimating = false; shakeRow('Not in word list'); return; }
 
-    inputBuffer = [];
-    const evalResult = evaluateGuess(currentGuess, targetWord);
-    guesses.push(currentGuess);
-    evaluations.push(evalResult);
+    const ev = evaluateGuess(currentGuess, targetWord);
+    guesses.push(currentGuess); evaluations.push(ev);
+    const r = currentRow, gStr = currentGuess;
 
-    const rowIdx = currentRow;
-    const guessStr = currentGuess;
-
-    // Trigger CSS-driven staggered flip cascade; swap tile colors at each card's 90deg midpoint
-    evalResult.forEach((state, idx) => {
-      const tile = document.getElementById(`tile-${rowIdx}-${idx}`);
-      tile.classList.remove('cursor');
-      tile.classList.add('flip');
+    ev.forEach((state, i) => {
+      const tile = document.getElementById(`tile-${r}-${i}`);
+      tile.classList.remove('cursor'); tile.classList.add('flip');
       setTimeout(() => {
         tile.setAttribute('data-state', state);
-        updateKeyState(guessStr[idx], state);
-      }, idx * 110 + 240);
+        const kb = document.querySelector(`.key[data-key="${gStr[i]}"]`);
+        const prio = { correct: 3, present: 2, absent: 1 };
+        if (kb && (!kb.dataset.state || prio[state] > prio[kb.dataset.state])) kb.dataset.state = state;
+      }, i * 100 + 220);
     });
 
     setTimeout(() => {
       isAnimating = false;
-      const won = evalResult.every(s => s === 'correct');
-      if (won) {
-        gameOver = true;
-        lastWinGuessCount = rowIdx + 1;
-        syncPostGameBanner();
-        haptic([20, 40, 20, 40, 50]);
-        for (let i = 0; i < 5; i++) {
-          document.getElementById(`tile-${rowIdx}-${i}`).classList.add('bounce');
-        }
-        const praises = ['Genius!', 'Magnificent!', 'Impressive!', 'Splendid!', 'Great!', 'Phew!'];
-        showToast(praises[rowIdx] || 'Solved!', 1800);
-        completeGame(true, rowIdx);
-        setTimeout(() => openModal('stats', true), 1150);
-      } else if (rowIdx === 5) {
-        gameOver = true;
-        lastWinGuessCount = null;
-        syncPostGameBanner();
-        haptic(60);
-        showToast(targetWord, 2800);
-        completeGame(false, -1);
-        setTimeout(() => openModal('stats', true), 1250);
+      const won = ev.every(s => s === 'correct');
+      if (won || r === 5) {
+        gameOver = true; lastWinGuessCount = won ? r + 1 : null;
+        document.getElementById('nextBanner').classList.add('visible');
+        if (won) {
+          for (let i = 0; i < 5; i++) document.getElementById(`tile-${r}-${i}`).classList.add('bounce');
+          showToast(['Genius!','Magnificent!','Impressive!','Splendid!','Great!','Phew!'][r]);
+        } else showToast(targetWord, 2800);
+        recordFinish(won, r);
+        setTimeout(() => openStats('stats', true), 1100);
       } else {
-        currentRow++;
-        currentCol = 0;
-        currentGuess = '';
-        updateCursor();
-        saveActiveGame();
-        flushInputBuffer();
+        currentRow++; currentCol = 0; currentGuess = ''; updateCursor();
       }
-    }, 4 * 110 + 490);
+    }, 680);
   }
 
-  function updateKeyState(letter, newState) {
-    const keyBtn = document.querySelector(`.key[data-key="${letter}"]`);
-    if (!keyBtn) return;
-    const priority = { correct: 3, present: 2, absent: 1 };
-    const current = keyBtn.getAttribute('data-state');
-    if (!current || priority[newState] > priority[current]) keyBtn.setAttribute('data-state', newState);
+  function shakeRow(msg) {
+    const row = document.getElementById(`row-${currentRow}`);
+    row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
+    showToast(msg);
+  }
+
+  function recordFinish(won, r) {
+    stats.played++;
+    if (won) { stats.wins++; stats.streak++; stats.max = Math.max(stats.max, stats.streak); stats.dist[r]++; }
+    else stats.streak = 0;
+    store.set('w27_stats', stats);
+    const customLabel = customSender ? `From ${customSender}` : (customClue || 'Custom');
+    historyLog.unshift({
+      label: isCustomGame ? customLabel : `#${currentPuzzleNumber}`,
+      word: targetWord, won, tries: won ? r + 1 : 'X',
+      guesses: [...guesses], evaluations: evaluations.map(x => [...x])
+    });
+    store.set('w27_history', historyLog);
   }
 
   function buildShareText() {
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const isHighContrast = document.documentElement.getAttribute('data-contrast') === 'high';
-    const correctBlock = isHighContrast ? '🟧' : '🟩';
-    const presentBlock = isHighContrast ? '🟦' : '🟨';
-    const emptyBlock = isDark ? '⬛' : '⬜';
-    const won = evaluations.length > 0 && evaluations[evaluations.length - 1].every(s => s === 'correct');
-    const score = won ? `${evaluations.length}/6` : 'X/6';
-    const grid = evaluations.map(row => row.map(s => s === 'correct' ? correctBlock : s === 'present' ? presentBlock : emptyBlock).join('')).join('\n');
-    return `Wordle #${currentPuzzleNumber} ${score}\n\n${grid}`;
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const hc = document.documentElement.getAttribute('data-contrast') === 'high';
+    const g = hc ? '🟧' : '🟩', y = hc ? '🟦' : '🟨', e = dark ? '⬛' : '⬜';
+    const title = isCustomGame
+      ? `Custom Wordle${customSender ? ` from ${customSender}` : ''}`
+      : `Wordle #${currentPuzzleNumber}`;
+    const score = lastWinGuessCount ? `${lastWinGuessCount}/6` : 'X/6';
+    const grid = evaluations.map(row => row.map(s => s === 'correct' ? g : s === 'present' ? y : e).join('')).join('\n');
+    return `${title} ${score}\n\n${grid}`;
   }
 
-  function completeGame(won, rowIdx) {
-    stats.played++;
-    if (won) {
-      stats.wins++;
-      stats.streak++;
-      stats.max = Math.max(stats.max, stats.streak);
-      if (rowIdx >= 0 && rowIdx < 6) stats.dist[rowIdx] = (stats.dist[rowIdx] || 0) + 1;
-    } else {
-      stats.streak = 0;
-    }
-    store.set('w27_stats', stats);
-
-    usedTargets.add(targetWord);
-    store.set('w27_usedTargets', [...usedTargets]);
-
-    historyLog.unshift({
-      number: currentPuzzleNumber,
-      word: targetWord,
-      won,
-      tries: won ? rowIdx + 1 : 'X',
-      guesses: [...guesses],
-      evaluations: evaluations.map(r => [...r])
-    });
-    store.set('w27_history', historyLog);
-    saveActiveGame();
-  }
-
-  function renderDistribution() {
-    const distList = document.getElementById('distList');
-    distList.innerHTML = '';
-    const maxVal = Math.max(1, ...stats.dist);
-    for (let i = 0; i < 6; i++) {
-      const count = stats.dist[i] || 0;
-      const pct = Math.max(8, Math.round((count / maxVal) * 100));
-      const isHighlight = gameOver && lastWinGuessCount === i + 1;
-      const row = document.createElement('div');
-      row.className = 'dist-row';
-      row.innerHTML = `<span class="dist-num">${i + 1}</span><div class="dist-bar-wrap"><div class="dist-bar ${isHighlight ? 'highlight' : ''}" style="width:${pct}%">${count}</div></div>`;
-      distList.appendChild(row);
+  async function copyTextToClipboard(text, successMsg = 'Copied to clipboard!') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(successMsg);
     }
   }
 
-  function renderHistory() {
-    const list = document.getElementById('historyList');
-    list.innerHTML = '';
-    if (!historyLog.length) {
-      list.innerHTML = '<div class="history-empty">No completed Wordles yet.<br>Finish your first game to build your archive!</div>';
+  async function shareOrCopy(payload, desktopToastMsg) {
+    if (isMobileDevice() && navigator.share) {
+      try {
+        await navigator.share(payload);
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+    const textToCopy = payload.url ? payload.url : payload.text;
+    await copyTextToClipboard(textToCopy, desktopToastMsg);
+  }
+
+  function switchCreateTab(tab) {
+    const isPaste = tab === 'paste';
+    document.getElementById('tabMake').classList.toggle('active', !isPaste);
+    document.getElementById('tabOpenLink').classList.toggle('active', isPaste);
+    document.getElementById('viewMake').style.display = isPaste ? 'none' : 'flex';
+    document.getElementById('viewOpenLink').style.display = isPaste ? 'flex' : 'none';
+    document.getElementById('createModalTitle').textContent = isPaste ? 'Open Friend Link' : 'Make Your Own';
+    if (isPaste) setTimeout(() => document.getElementById('pasteLinkInput').focus(), 60);
+    else setTimeout(() => document.getElementById('customWordInput').focus(), 60);
+  }
+
+  document.getElementById('tabMake').onclick = () => switchCreateTab('make');
+  document.getElementById('tabOpenLink').onclick = () => switchCreateTab('paste');
+
+  document.getElementById('createBtn').onclick = () => {
+    document.getElementById('customWordInput').value = '';
+    document.getElementById('customSenderInput').value = store.get('w27_senderName', '');
+    document.getElementById('customHintInput').value = '';
+    document.getElementById('pasteLinkInput').value = '';
+    document.getElementById('sendCustomBtnLabel').textContent = isMobileDevice() ? 'Send Challenge' : 'Copy Link';
+    switchCreateTab('make');
+    document.getElementById('createModal').classList.add('open');
+  };
+
+  function getCustomForm() {
+    const w = document.getElementById('customWordInput').value.toUpperCase().replace(/[^A-Z]/g, '');
+    const s = document.getElementById('customSenderInput').value.trim();
+    const c = document.getElementById('customHintInput').value.trim();
+    if (w.length !== 5) { showToast('Enter a 5-letter word'); return null; }
+    if (s) store.set('w27_senderName', s);
+    return { w, s, c };
+  }
+
+  document.getElementById('sendCustomBtn').onclick = async () => {
+    const form = getCustomForm();
+    if (!form) return;
+    const code = encodeChallenge(form.w, form.s, form.c);
+    const base = window.location.protocol.startsWith('http')
+      ? `${window.location.origin}${window.location.pathname}`
+      : SITE_BASE_URL;
+    const shareUrl = `${base}?c=${code}`;
+    const msg = form.s
+      ? `${form.s} sent you a custom Wordle! Can you guess it?`
+      : 'Can you solve my custom Wordle?';
+    document.getElementById('createModal').classList.remove('open');
+    await shareOrCopy({ title: 'wordle', text: msg, url: shareUrl }, 'Challenge link copied!');
+  };
+
+  document.getElementById('playCustomBtn').onclick = () => {
+    const form = getCustomForm();
+    if (!form) return;
+    document.getElementById('createModal').classList.remove('open');
+    launchCustomPuzzle(form.w, form.s, form.c);
+  };
+
+  document.getElementById('loadPastedBtn').onclick = () => {
+    const raw = document.getElementById('pasteLinkInput').value;
+    const parsed = parseChallengeInput(raw);
+    if (!parsed) {
+      showToast('Invalid Wordle link or code');
       return;
     }
-    historyLog.forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'history-card';
-      const miniGridHTML = item.evaluations.map(row => `<div class="h-row">${row.map(s => `<div class="h-cell ${s}"></div>`).join('')}</div>`).join('');
-      card.innerHTML = `
-        <div class="history-meta">
-          <div class="history-top">
-            <span class="history-num">#${item.number}</span>
-            <span class="history-score ${item.won ? '' : 'lost'}">${item.tries}/6</span>
-          </div>
-          <div class="history-word">${item.word}</div>
-          <div class="history-guesses-txt">${item.guesses.join(' → ')}</div>
-        </div>
-        <div class="history-grid">${miniGridHTML}</div>
-      `;
-      list.appendChild(card);
-    });
+    document.getElementById('createModal').classList.remove('open');
+    launchCustomPuzzle(parsed.w, parsed.s, parsed.c);
+  };
+
+  function launchCustomPuzzle(word, sender, clue) {
+    isCustomGame = true;
+    customSender = sender || '';
+    customClue = clue || '';
+    targetWord = word;
+    currentRow = 0; currentCol = 0; currentGuess = ''; guesses = []; evaluations = []; gameOver = false; lastWinGuessCount = null;
+    initBoard(); initKeyboard();
   }
 
-  function switchModalTab(tab) {
-    const isHistory = tab === 'history';
-    document.getElementById('tabStats').classList.toggle('active', !isHistory);
-    document.getElementById('tabHistory').classList.toggle('active', isHistory);
-    document.getElementById('viewStats').style.display = isHistory ? 'none' : 'flex';
-    document.getElementById('viewHistory').style.display = isHistory ? 'flex' : 'none';
-    document.getElementById('modalHeading').textContent = isHistory ? `Past Wordles (${historyLog.length})` : 'Statistics';
-    if (isHistory) renderHistory();
-  }
-
-  function openModal(initialTab = 'stats', showShare = false) {
+  function openStats(tab = 'stats', showShare = false) {
     document.getElementById('statPlayed').textContent = stats.played;
     document.getElementById('statWinPct').textContent = stats.played ? Math.round((stats.wins / stats.played) * 100) : 0;
     document.getElementById('statStreak').textContent = stats.streak;
     document.getElementById('statMax').textContent = stats.max;
-    renderDistribution();
-    const shareSection = document.getElementById('shareSection');
-    if (showShare || gameOver) {
-      shareSection.style.display = 'flex';
-      document.getElementById('emojiPreview').textContent = buildShareText();
-    } else {
-      shareSection.style.display = 'none';
+    const dist = document.getElementById('distList'); dist.innerHTML = '';
+    const maxV = Math.max(1, ...stats.dist);
+    for (let i = 0; i < 6; i++) {
+      const pct = Math.max(8, Math.round((stats.dist[i] / maxV) * 100));
+      dist.innerHTML += `<div class="dist-row"><span>${i+1}</span><div style="flex:1;display:flex"><div class="dist-bar ${gameOver && lastWinGuessCount === i+1 ? 'highlight' : ''}" style="width:${pct}%">${stats.dist[i]}</div></div></div>`;
     }
-    switchModalTab(initialTab);
+    const shareSec = document.getElementById('shareSection');
+    if (showShare || gameOver) {
+      shareSec.style.display = 'flex';
+      document.getElementById('emojiPreview').textContent = buildShareText();
+      document.getElementById('shareBtn').textContent = isMobileDevice() ? 'Share Emoji Grid' : 'Copy Emoji Grid';
+    } else shareSec.style.display = 'none';
+    switchTab(tab);
     document.getElementById('statsModal').classList.add('open');
   }
 
-  async function triggerShare() {
-    haptic(15);
-    const text = buildShareText();
-    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
-      try { await navigator.share({ text }); return; } catch {}
-    }
-    try { await navigator.clipboard.writeText(text); showToast('Copied emoji grid!'); }
-    catch {
-      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
-      document.execCommand('copy'); ta.remove(); showToast('Copied emoji grid!');
+  function switchTab(tab) {
+    const hist = tab === 'history';
+    document.getElementById('tabStats').classList.toggle('active', !hist);
+    document.getElementById('tabHistory').classList.toggle('active', hist);
+    document.getElementById('viewStats').style.display = hist ? 'none' : 'flex';
+    document.getElementById('viewHistory').style.display = hist ? 'flex' : 'none';
+    document.getElementById('modalHeading').textContent = hist ? `Past Wordles (${historyLog.length})` : 'Statistics';
+    if (hist) {
+      const list = document.getElementById('historyList');
+      list.innerHTML = historyLog.length ? historyLog.map(it => `
+        <div class="history-card">
+          <div>
+            <div style="font-size:0.75rem;font-weight:800;color:var(--text-secondary)">${it.label} · ${it.tries}/6</div>
+            <div style="font-size:1.1rem;font-weight:800">${it.word}</div>
+            <div style="font-size:0.68rem;color:var(--text-secondary)">${it.guesses.join(' → ')}</div>
+          </div>
+          <div class="h-grid">${it.evaluations.map(r => `<div class="h-row">${r.map(s => `<div class="h-cell ${s}"></div>`).join('')}</div>`).join('')}</div>
+        </div>`).join('') : '<div style="padding:20px;color:var(--text-secondary)">No completed games yet.</div>';
     }
   }
 
   async function startNextWordle() {
-    haptic(12);
+    if (window.location.search.includes('c=') || window.location.hash.includes('c=')) {
+      history.replaceState(null, '', window.location.pathname);
+    }
+    isCustomGame = false; customSender = ''; customClue = '';
     currentPuzzleNumber = historyLog.length + 1;
     currentRow = 0; currentCol = 0; currentGuess = ''; guesses = []; evaluations = []; gameOver = false; lastWinGuessCount = null;
     document.getElementById('statsModal').classList.remove('open');
-    initBoard();
-    initKeyboard();
-    targetWord = await pickRandomTargetWord();
-    saveActiveGame();
+    initBoard(); initKeyboard();
+    targetWord = await pickRandomWord();
   }
 
-  document.getElementById('tabStats').addEventListener('click', () => switchModalTab('stats'));
-  document.getElementById('tabHistory').addEventListener('click', () => switchModalTab('history'));
-  document.getElementById('puzzleChip').addEventListener('click', () => { haptic(10); openModal('history', gameOver); });
-  document.getElementById('statsBtn').addEventListener('click', () => { haptic(10); openModal('stats', gameOver); });
-  document.getElementById('helpBtn').addEventListener('click', () => { haptic(10); document.getElementById('helpModal').classList.add('open'); });
-  document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open')));
-  document.querySelectorAll('.modal-backdrop').forEach(b => b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); }));
+  document.getElementById('tabStats').onclick = () => switchTab('stats');
+  document.getElementById('tabHistory').onclick = () => switchTab('history');
+  document.getElementById('puzzleChip').onclick = () => openStats('history', gameOver);
+  document.getElementById('statsBtn').onclick = () => openStats('stats', gameOver);
+  document.getElementById('helpBtn').onclick = () => document.getElementById('helpModal').classList.add('open');
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open'));
+  document.querySelectorAll('.modal-backdrop').forEach(b => b.onclick = e => { if (e.target === b) b.classList.remove('open'); });
+  document.getElementById('shareBtn').onclick = () => shareOrCopy({ text: buildShareText() }, 'Emoji grid copied!');
+  document.getElementById('bannerShareBtn').onclick = () => shareOrCopy({ text: buildShareText() }, 'Emoji grid copied!');
+  document.getElementById('newGameBtn').onclick = startNextWordle;
+  document.getElementById('bannerNextBtn').onclick = startNextWordle;
 
-  document.getElementById('shareBtn').addEventListener('click', triggerShare);
-  document.getElementById('bannerShareBtn').addEventListener('click', triggerShare);
-  document.getElementById('newGameBtn').addEventListener('click', startNextWordle);
-  document.getElementById('bannerNextBtn').addEventListener('click', startNextWordle);
-
-  window.addEventListener('keydown', (e) => {
+  window.addEventListener('keydown', e => {
+    if (document.querySelector('.modal-backdrop.open')) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const key = e.key.toUpperCase();
-    if (key === 'ENTER' || key === 'BACKSPACE' || /^[A-Z]$/.test(key)) queueInput(key);
+    const k = e.key.toUpperCase();
+    if (k === 'ENTER' || k === 'BACKSPACE' || /^[A-Z]$/.test(k)) handleInput(k);
   });
 
-  bootGame();
+  (async function boot() {
+    document.getElementById('bannerShareBtn').textContent = isMobileDevice() ? 'Share Result' : 'Copy Result';
+    const incoming = parseChallengeInput(window.location.search) || parseChallengeInput(window.location.hash);
+    if (incoming) {
+      launchCustomPuzzle(incoming.w, incoming.s, incoming.c);
+    } else {
+      initBoard(); initKeyboard();
+      targetWord = await pickRandomWord();
+    }
+  })();
 </script>
 </body>
 </html>
