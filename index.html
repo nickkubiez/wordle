@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101113">
+  <meta name="theme-color" content="#101010">
   <title>Daily Word Puzzle</title>
   <style>
     :root {
       color-scheme: light dark;
       --page: #f5f6f7;
-      --surface: #fff;
+      --surface: #ffffff;
       --well: #e9ebee;
       --text: #17191c;
       --muted: #686e78;
@@ -18,23 +18,30 @@
       --yellow: #9a7414;
       --gray: #737985;
       --key: #e6e8eb;
-      --ink-on-state: #fff;
+      --ink-on-state: #ffffff;
       --focus: #3478f6;
+      --board-back: #e9ebee;
+      --board-outline: #d9dce1;
+      --tile-face: #ffffff;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --page: #101113;
-        --surface: #191a1d;
-        --well: #24262a;
-        --text: #f1f2f4;
-        --muted: #a0a4ad;
-        --line: #303238;
-        --green: #347a48;
-        --yellow: #8a6915;
-        --gray: #555a64;
-        --key: #292b30;
-        --focus: #75a7ff;
+        --page: #101010;
+        --surface: #1b1917;
+        --well: #24201d;
+        --text: #f2efec;
+        --muted: #aaa39d;
+        --line: #3a2a22;
+        --green: #4d8058;
+        --yellow: #aa7137;
+        --gray: #5a5652;
+        --key: #24201d;
+        --ink-on-state: #ffffff;
+        --focus: #d79a69;
+        --board-back: #211b17;
+        --board-outline: #3a2a22;
+        --tile-face: #1b1917;
       }
     }
 
@@ -72,6 +79,7 @@
       justify-content: flex-end;
       align-items: center;
       gap: 14px;
+      flex-shrink: 0;
     }
 
     .icon-button {
@@ -91,13 +99,20 @@
 
     .game-layout {
       flex: 1;
+      width: 100%;
+      min-height: 0;
       display: grid;
-      grid-template-columns: minmax(280px, 1fr) minmax(220px, 280px);
-      grid-template-areas: "board definition" "actions definition";
+      grid-template-columns: minmax(280px, 350px) minmax(220px, 280px);
+      grid-template-rows: auto auto;
+      grid-template-areas:
+        "board definition"
+        "actions definition";
+      justify-content: center;
       align-content: center;
       align-items: center;
-      justify-items: center;
-      gap: 18px 38px;
+      justify-items: stretch;
+      gap: 16px clamp(24px, 5vw, 52px);
+      margin-inline: auto;
       padding: 8px 0;
     }
 
@@ -106,30 +121,35 @@
       width: 100%;
       display: flex;
       justify-content: center;
+      justify-self: center;
     }
 
     .board {
-      width: min(330px, 82vw);
-      height: min(390px, 96vw, 52vh);
-      min-height: 270px;
+      width: min(350px, 82vw);
+      height: min(410px, 96vw, 52vh);
+      min-height: 300px;
+      padding: 7px;
       display: grid;
       grid-template-rows: repeat(6, 1fr);
-      gap: 8px;
+      gap: 7px;
+      border: 1px solid var(--board-outline);
+      border-radius: 16px;
+      background: var(--board-back);
     }
 
     .row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
+      gap: 7px;
     }
 
     .tile {
       min-width: 0;
       display: grid;
       place-items: center;
-      background: var(--well);
+      background: var(--tile-face);
       border: 1px solid transparent;
-      border-radius: 4px;
+      border-radius: 9px;
       font-size: clamp(1.5rem, 6vw, 2rem);
       line-height: 1;
       font-weight: 800;
@@ -137,11 +157,23 @@
       transition: background-color 160ms ease, transform 160ms ease;
     }
     .tile.filled { border-color: var(--muted); }
-    .tile.correct, .key.correct { background: var(--green); color: var(--ink-on-state); }
-    .tile.present, .key.present { background: var(--yellow); color: var(--ink-on-state); }
-    .tile.absent, .key.absent { background: var(--gray); color: var(--ink-on-state); }
+    .tile.correct, .key.correct {
+      background: var(--green);
+      color: var(--ink-on-state);
+    }
+    .tile.present, .key.present {
+      background: var(--yellow);
+      color: var(--ink-on-state);
+    }
+    .tile.absent, .key.absent {
+      background: var(--gray);
+      color: var(--ink-on-state);
+    }
     .tile.pop { animation: pop 130ms ease-out; }
-    .tile.flip { animation: flip 420ms ease both; animation-delay: calc(var(--i) * 70ms); }
+    .tile.flip {
+      animation: flip 420ms ease both;
+      animation-delay: calc(var(--i) * 70ms);
+    }
     .row.shake { animation: shake 300ms ease; }
 
     @keyframes pop { 50% { transform: scale(1.08); } }
@@ -162,14 +194,19 @@
       max-width: 280px;
       min-height: 150px;
       align-self: center;
+      justify-self: start;
       padding: 18px;
+      border-radius: 14px;
       background: var(--surface);
-      border-radius: 8px;
       opacity: 0;
       filter: blur(10px);
       transform: translateY(7px);
       visibility: hidden;
-      transition: opacity 420ms ease, filter 420ms ease, transform 420ms ease, visibility 0s linear 420ms;
+      transition:
+        opacity 420ms ease,
+        filter 420ms ease,
+        transform 420ms ease,
+        visibility 0s linear 420ms;
     }
     .definition.visible {
       opacity: 1;
@@ -180,8 +217,8 @@
     }
     .definition h2 {
       margin: 0 0 8px;
-      font-size: .78rem;
       color: var(--muted);
+      font-size: .78rem;
       font-weight: 700;
       letter-spacing: .06em;
       text-transform: uppercase;
@@ -192,8 +229,16 @@
       font-weight: 800;
       text-transform: capitalize;
     }
-    .definition-text { margin: 0; line-height: 1.55; color: var(--text); }
-    .definition-source { margin: 12px 0 0; font-size: .75rem; color: var(--muted); }
+    .definition-text {
+      margin: 0;
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .definition-source {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: .75rem;
+    }
 
     .actions {
       grid-area: actions;
@@ -201,6 +246,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      justify-self: center;
       gap: 18px;
     }
     .action-button {
@@ -208,7 +254,7 @@
       min-height: 44px;
       padding: 8px 12px;
       border: 0;
-      border-radius: 6px;
+      border-radius: 12px;
       background: var(--well);
       color: var(--text);
       cursor: pointer;
@@ -229,16 +275,22 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      margin-inline: auto;
       padding-bottom: 2px;
+      flex-shrink: 0;
     }
-    .key-row { display: flex; justify-content: center; gap: 6px; }
+    .key-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
     .key {
       flex: 1;
       min-width: 0;
       height: 50px;
       padding: 0 4px;
       border: 0;
-      border-radius: 5px;
+      border-radius: 9px;
       background: var(--key);
       color: var(--text);
       font-size: .9rem;
@@ -256,7 +308,7 @@
       left: 50%;
       transform: translateX(-50%);
       padding: 10px 15px;
-      border-radius: 6px;
+      border-radius: 10px;
       background: var(--text);
       color: var(--page);
       font-size: .85rem;
@@ -280,12 +332,13 @@
       background: rgb(0 0 0 / 55%);
     }
     .backdrop.open { display: flex; }
+
     .modal {
       width: min(100%, 400px);
       max-height: 88vh;
       overflow: auto;
       padding: 22px;
-      border-radius: 10px;
+      border-radius: 18px;
       background: var(--surface);
     }
     .modal-header {
@@ -310,13 +363,18 @@
       margin: 5px 0;
       padding: 0 12px;
       border: 0;
-      border-radius: 5px;
+      border-radius: 10px;
       background: var(--well);
       color: var(--text);
     }
-    .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
     .modal-actions .action-button { flex: 1; }
     .stats { line-height: 1.8; }
+
     .sr-only {
       position: absolute;
       width: 1px;
@@ -330,23 +388,49 @@
     }
 
     @media (max-width: 680px) {
-      .app { gap: 8px; padding-inline: 14px; }
+      .app {
+        gap: 8px;
+        padding-inline: 14px;
+      }
       header { min-height: 40px; }
       .game-layout {
-        flex: 1;
-        grid-template-columns: 1fr;
-        grid-template-areas: "board" "definition" "actions";
+        grid-template-columns: minmax(0, 350px);
+        grid-template-rows: auto auto auto;
+        grid-template-areas:
+          "board"
+          "definition"
+          "actions";
+        justify-content: center;
         align-content: center;
+        justify-items: center;
         gap: 12px;
       }
-      .board {
-        width: min(330px, 86vw);
-        height: min(370px, 94vw, 47vh);
+      .board-area {
+        width: 100%;
+        justify-content: center;
       }
-      .definition { max-width: 330px; min-height: 112px; padding: 14px; }
-      .keyboard { width: 100%; gap: 7px; }
+      .board {
+        width: min(350px, 86vw);
+        height: min(390px, 94vw, 47vh);
+        min-height: 280px;
+      }
+      .definition {
+        width: min(100%, 350px);
+        max-width: none;
+        min-height: 112px;
+        justify-self: center;
+        padding: 14px;
+      }
+      .actions { justify-self: center; }
+      .keyboard {
+        width: 100%;
+        gap: 7px;
+      }
       .key-row { gap: 4px; }
-      .key { height: clamp(42px, 7vh, 50px); font-size: .82rem; }
+      .key {
+        height: clamp(42px, 7vh, 50px);
+        font-size: .82rem;
+      }
       .key.wide { font-size: .66rem; }
     }
 
@@ -370,7 +454,8 @@
       </button>
       <button class="icon-button" id="helpButton" aria-label="How to play" title="How to play">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.2-1.8 2.8M12 17h.01"/>
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.2-1.8 2.8M12 17h.01"/>
         </svg>
       </button>
       <button class="icon-button" id="statsButton" aria-label="Statistics" title="Statistics">
@@ -395,7 +480,9 @@
       <div class="actions" aria-label="Game actions">
         <button class="action-button icon-only" id="shareButton" aria-label="Share result" title="Share result" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
             <path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>
           </svg>
         </button>
@@ -460,11 +547,9 @@
     const WORDS = (
       "ABIDE ABOUT ABOVE ACORN ACTOR ACUTE ADAPT ADMIT ADOPT ADULT AFTER AGAIN AGENT AGILE AGREE AHEAD ALARM ALBUM ALERT ALIEN ALIVE ALLOW ALONE ALONG ALTER AMBER AMONG ANGEL ANGER ANGLE ANGRY APPLE APPLY ARENA ARGUE ARISE ARMOR ARROW ASSET AUDIO AVOID AWAKE AWARD AWARE BADGE BAKER BASIC BEACH BEARD BEAST BEGIN BEING BELOW BENCH BIRTH BLACK BLADE BLAME BLANK BLAST BLAZE BLEND BLIND BLOCK BLOOM BOARD BOAST BONUS BOOST BOUND BRAIN BRAKE BRAND BRAVE BREAD BREAK BRICK BRIDE BRIEF BRING BROAD BROKE BROWN BRUSH BUILD BUILT CABIN CABLE CAMEL CANDY CARRY CATCH CAUSE CHAIN CHAIR CHARM CHART CHASE CHEAP CHECK CHESS CHEST CHIEF CHILD CHILL CHOSE CLAIM CLASS CLEAN CLEAR CLIMB CLOCK CLOSE CLOUD COACH COAST COLOR CORAL COULD COUNT COURT COVER CRAFT CRANE CRASH CREAM CREST CRISP CROSS CROWD CROWN CURVE CYCLE DAILY DANCE DEALT DELAY DELTA DEPTH DRAFT DRAMA DREAM DRESS DRINK DRIVE EAGER EARLY EARTH ELITE EMPTY ENEMY ENJOY ENTER EQUAL ERROR EVENT EXACT EXTRA FAITH FALSE FAULT FEAST FIELD FINAL FIRST FLAME FLASH FLEET FLOAT FLOOR FLUID FOCUS FORCE FORTH FOUND FRAME FRESH FRONT FROST FRUIT GIANT GLASS GLIDE GLOBE GLORY GRACE GRADE GRAIN GRAND GRANT GRAPE GRASS GREAT GREEN GROUP GUARD GUESS GUEST GUIDE HABIT HAPPY HEART HEAVY HONEY HORSE HOTEL HOUSE HUMAN IDEAL IMAGE INDEX INNER INPUT IVORY JOINT JUDGE JUICE KNIFE KNOWN LABEL LARGE LASER LATER LAUGH LAYER LEARN LEAST LEAVE LEGAL LEMON LEVEL LIGHT LIMIT LOCAL LOGIC LUCID LUCKY LUNCH MAGIC MAJOR MAKER MARCH MATCH MEDAL MEDIA METAL MIGHT MODEL MONEY MONTH MORAL MOTOR MOUNT MOUSE MOUTH MOVIE MUSIC NEVER NIGHT NOBLE NOISE NORTH NOVEL NURSE OCEAN OFFER OLIVE ORBIT ORDER OTHER PAINT PANEL PAPER PARTY PEACE PEACH PEARL PHASE PHONE PHOTO PIANO PIECE PILOT PITCH PIXEL PLACE PLAIN PLANE PLANT PLATE POINT POWER PRESS PRICE PRIDE PRIME PRINT PRISM PRIZE PROOF PROUD PROVE PULSE QUEEN QUEST QUICK QUIET QUITE RADIO RAISE RANGE RAPID RATIO REACH REACT READY RIGHT RIVER ROAST ROBOT ROUGH ROUND ROUTE ROYAL SCALE SCENE SCOPE SCORE SENSE SERVE SHADE SHAKE SHAPE SHARE SHARP SHEET SHELF SHELL SHIFT SHINE SHIRT SHOCK SHORE SHORT SIGHT SKILL SLATE SLEEP SLIDE SMALL SMART SMILE SMOKE SOLAR SOLID SOLVE SOUND SOUTH SPACE SPARE SPARK SPEAK SPEED SPEND SPICE SPINE SPLIT SPORT STAGE STAND STARE START STATE STEAM STEEL STICK STILL STONE STORE STORM STORY STUDY STYLE SUGAR SUITE SUPER SWIFT TABLE TASTE TEACH THANK THEME THERE THICK THING THINK THIRD THREE TIGER TIGHT TITLE TODAY TOPIC TOTAL TOUCH TOUGH TOWER TRACE TRACK TRADE TRAIN TREAT TREND TRIAL TRUST TRUTH UNCLE UNDER UNION UNITY UPPER URBAN USUAL VALID VALUE VIDEO VISIT VITAL VIVID VOICE WATCH WATER WHEEL WHERE WHILE WHITE WHOLE WORLD WORTH WRITE YIELD YOUNG YOUTH"
     ).split(" ");
-    const WORD_SET = new Set(WORDS);
-    const ROWS = 6, COLS = 5;
-    const $ = id => document.getElementById(id);
 
-    const savedStats = readStats();
+    const $ = id => document.getElementById(id);
+    let savedStats = readStats();
     let target = WORDS[Math.floor(Math.random() * WORDS.length)];
     let row = 0, col = 0, guess = "";
     let guesses = [], results = [];
@@ -475,14 +560,17 @@
 
     function readStats() {
       try {
-        return JSON.parse(localStorage.getItem(PLATYPUS_STORAGE)) || { played: 0, wins: 0, streak: 0, max: 0 };
+        return JSON.parse(localStorage.getItem(PLATYPUS_STORAGE)) ||
+          { played: 0, wins: 0, streak: 0, max: 0 };
       } catch {
         return { played: 0, wins: 0, streak: 0, max: 0 };
       }
     }
 
     function saveStats() {
-      try { localStorage.setItem(PLATYPUS_STORAGE, JSON.stringify(savedStats)); } catch {}
+      try {
+        localStorage.setItem(PLATYPUS_STORAGE, JSON.stringify(savedStats));
+      } catch {}
     }
 
     function showToast(message, ms = 1500) {
@@ -495,18 +583,20 @@
 
     function buildBoard() {
       $("board").replaceChildren();
-      for (let r = 0; r < ROWS; r++) {
+      for (let r = 0; r < 6; r++) {
         const rowEl = document.createElement("div");
         rowEl.className = "row";
         rowEl.id = `row-${r}`;
         rowEl.setAttribute("role", "row");
-        for (let c = 0; c < COLS; c++) {
+
+        for (let c = 0; c < 5; c++) {
           const tile = document.createElement("div");
           tile.className = "tile";
           tile.id = `tile-${r}-${c}`;
           tile.setAttribute("role", "gridcell");
           rowEl.appendChild(tile);
         }
+
         $("board").appendChild(rowEl);
       }
     }
@@ -518,9 +608,11 @@
         ["A","S","D","F","G","H","J","K","L"],
         ["ENTER","Z","X","C","V","B","N","M","BACK"]
       ];
+
       layout.forEach(keys => {
         const line = document.createElement("div");
         line.className = "key-row";
+
         keys.forEach(letter => {
           const button = document.createElement("button");
           button.className = "key" + (letter.length > 1 ? " wide" : "");
@@ -530,6 +622,7 @@
           button.onclick = () => input(letter);
           line.appendChild(button);
         });
+
         $("keyboard").appendChild(line);
       });
     }
@@ -543,9 +636,10 @@
     }
 
     async function isValidWord(word) {
-      if (WORD_SET.has(word) || word === target) return true;
+      if (WORDS.includes(word) || word === target) return true;
       if (!/[AEIOUY]/.test(word)) return false;
       if (!navigator.onLine) return true;
+
       try {
         const controller = new AbortController();
         setTimeout(() => controller.abort(), 1800);
@@ -580,7 +674,7 @@
         return;
       }
 
-      if (/^[A-Z]$/.test(key) && col < COLS) {
+      if (/^[A-Z]$/.test(key) && col < 5) {
         setTile(row, col, key, null);
         const tile = $(`tile-${row}-${col}`);
         tile.classList.add("pop");
@@ -591,15 +685,17 @@
     }
 
     function evaluate(word, answer) {
-      const states = Array(COLS).fill("absent");
+      const states = Array(5).fill("absent");
       const remaining = answer.split("");
-      for (let i = 0; i < COLS; i++) {
+
+      for (let i = 0; i < 5; i++) {
         if (word[i] === answer[i]) {
           states[i] = "correct";
           remaining[i] = null;
         }
       }
-      for (let i = 0; i < COLS; i++) {
+
+      for (let i = 0; i < 5; i++) {
         if (states[i] === "correct") continue;
         const match = remaining.indexOf(word[i]);
         if (match !== -1) {
@@ -607,11 +703,12 @@
           remaining[match] = null;
         }
       }
+
       return states;
     }
 
     async function submit() {
-      if (col < COLS) {
+      if (col < 5) {
         showToast("Enter five letters");
         shakeRow();
         return;
@@ -619,6 +716,7 @@
 
       busy = true;
       const submitted = guess;
+
       if (!(await isValidWord(submitted))) {
         busy = false;
         showToast("Not in the word list");
@@ -630,16 +728,19 @@
       guesses.push(submitted);
       results.push(states);
 
-      for (let i = 0; i < COLS; i++) {
+      for (let i = 0; i < 5; i++) {
         const tile = $(`tile-${row}-${i}`);
         tile.style.setProperty("--i", i);
         tile.classList.add("flip");
+
         setTimeout(() => {
           tile.classList.remove("correct", "present", "absent");
           tile.classList.add(states[i]);
+
           const key = document.querySelector(`.key[data-key="${submitted[i]}"]`);
           const priority = { correct: 3, present: 2, absent: 1 };
           const oldState = key.dataset.state;
+
           if (!oldState || priority[states[i]] > priority[oldState]) {
             key.dataset.state = states[i];
             key.classList.remove("correct", "present", "absent");
@@ -651,7 +752,8 @@
       setTimeout(() => {
         busy = false;
         const won = states.every(state => state === "correct");
-        if (won || row === ROWS - 1) {
+
+        if (won || row === 5) {
           finish(won);
         } else {
           row++;
@@ -704,6 +806,7 @@
           `https://api.dictionaryapi.dev/api/v2/entries/en/${target.toLowerCase()}`
         );
         if (!response.ok) throw new Error("No entry");
+
         const data = await response.json();
         const meanings = data?.[0]?.meanings || [];
         const definition = meanings
@@ -711,10 +814,14 @@
           .map(item => item.definition)
           .find(Boolean);
 
-        $("definitionText").textContent = definition || "No definition is available for this answer.";
-        if (definition) $("definitionSource").textContent = "Definition from an online dictionary";
+        $("definitionText").textContent =
+          definition || "No definition is available for this answer.";
+        if (definition) {
+          $("definitionSource").textContent = "Definition from an online dictionary";
+        }
       } catch {
-        $("definitionText").textContent = "A definition could not be loaded. Check your connection and try again.";
+        $("definitionText").textContent =
+          "A definition could not be loaded. Check your connection and try again.";
       }
     }
 
@@ -728,11 +835,13 @@
         if (state === "present") return "🟨";
         return "⬛";
       }).join("")).join("\n");
+
       return `${title} ${score}\n\n${squares}`;
     }
 
     async function shareResult() {
       const text = resultText();
+
       try {
         if (navigator.share) {
           await navigator.share({ text });
@@ -757,6 +866,7 @@
         document.execCommand("copy");
         area.remove();
       }
+
       showToast("Result copied");
     }
 
@@ -764,7 +874,10 @@
       const bytes = new TextEncoder().encode(value);
       let binary = "";
       bytes.forEach(byte => binary += String.fromCharCode(byte));
-      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      return btoa(binary)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
     }
 
     function fromBase64Url(value) {
@@ -777,15 +890,22 @@
 
     function parseChallenge(raw) {
       if (!raw) return null;
+
       let token = raw.trim();
       const match = token.match(/[?&#]c=([A-Za-z0-9_+/=-]+)/);
       if (match) token = match[1];
+
       try {
         const data = JSON.parse(fromBase64Url(token));
         if (data && /^[A-Z]{5}$/.test(data.w)) {
-          return { word: data.w, sender: data.s || "", clue: data.c || "" };
+          return {
+            word: data.w,
+            sender: data.s || "",
+            clue: data.c || ""
+          };
         }
       } catch {}
+
       return null;
     }
 
@@ -799,16 +919,22 @@
     }
 
     function resetBoard() {
-      row = 0; col = 0; guess = "";
-      guesses = []; results = [];
-      ended = false; busy = false;
+      row = 0;
+      col = 0;
+      guess = "";
+      guesses = [];
+      results = [];
+      ended = false;
+      busy = false;
       winsThisGame = null;
+
       $("shareButton").hidden = true;
       $("nextButton").hidden = true;
       $("definition").classList.remove("visible");
       $("definitionWord").textContent = "";
       $("definitionText").textContent = "";
       $("definitionSource").textContent = "";
+
       buildBoard();
       buildKeyboard();
     }
@@ -817,6 +943,7 @@
       if (location.search.includes("c=") || location.hash.includes("c=")) {
         history.replaceState(null, "", location.pathname);
       }
+
       custom = false;
       sender = "";
       clue = "";
@@ -825,11 +952,17 @@
       resetBoard();
     }
 
-    function openModal(id) { $(id).classList.add("open"); }
-    function closeModal(id) { $(id).classList.remove("open"); }
+    function openModal(id) {
+      $(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      $(id).classList.remove("open");
+    }
 
     $("createButton").onclick = () => openModal("createModal");
     $("helpButton").onclick = () => openModal("helpModal");
+
     $("statsButton").onclick = () => {
       $("statsContent").textContent =
         `Played: ${savedStats.played} · Wins: ${savedStats.wins} · Current streak: ${savedStats.streak} · Best streak: ${savedStats.max}`;
@@ -839,6 +972,7 @@
     document.querySelectorAll("[data-close]").forEach(button => {
       button.onclick = () => closeModal(button.dataset.close);
     });
+
     document.querySelectorAll(".backdrop").forEach(backdrop => {
       backdrop.addEventListener("click", event => {
         if (event.target === backdrop) closeModal(backdrop.id);
@@ -849,10 +983,12 @@
       const word = $("customWord").value.toUpperCase().replace(/[^A-Z]/g, "");
       const from = $("customSender").value.trim();
       const hint = $("customClue").value.trim();
+
       if (word.length !== 5) {
         showToast("Enter a five-letter answer");
         return;
       }
+
       const code = toBase64Url(JSON.stringify({ w: word, s: from, c: hint }));
       const url = `${location.origin}${location.pathname}?c=${code}`;
       closeModal("createModal");
@@ -861,10 +997,12 @@
 
     $("openChallenge").onclick = () => {
       const challenge = parseChallenge($("challengeLink").value);
+
       if (!challenge) {
         showToast("That link or code could not be opened");
         return;
       }
+
       closeModal("createModal");
       launchChallenge(challenge.word, challenge.sender, challenge.clue);
     };
@@ -875,6 +1013,7 @@
     window.addEventListener("keydown", event => {
       if (document.querySelector(".backdrop.open")) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+
       const key = event.key.toUpperCase();
       if (key === "ENTER" || key === "BACKSPACE" || /^[A-Z]$/.test(key)) {
         event.preventDefault();
@@ -884,8 +1023,11 @@
 
     buildBoard();
     buildKeyboard();
+
     const incoming = parseChallenge(location.search) || parseChallenge(location.hash);
-    if (incoming) launchChallenge(incoming.word, incoming.sender, incoming.clue);
+    if (incoming) {
+      launchChallenge(incoming.word, incoming.sender, incoming.clue);
+    }
   </script>
 </body>
 </html>
