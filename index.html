@@ -3,52 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101010">
+  <meta name="theme-color" content="#111111">
   <title>Daily Word Puzzle</title>
   <style>
     :root {
-      color-scheme: light dark;
-      --page: #f5f6f7;
-      --surface: #ffffff;
-      --well: #e9ebee;
-      --text: #17191c;
-      --muted: #686e78;
-      --line: #d9dce1;
-      --green: #397a4b;
-      --yellow: #9a7414;
-      --gray: #737985;
-      --key: #e6e8eb;
+      color-scheme: dark;
+      --page: rgb(17 17 17);
+      --surface: rgb(13 13 13);
+      --well: #181818;
+      --text: #f2f2f2;
+      --muted: #a0a0a0;
+      --line: #303030;
+
+      /* Approximate colors sampled visually from the reference image. */
+      --green: #78e383;
+      --yellow: #e2b64e;
+      --blue: #78baf0;
+      --gray: #3a3a3c;
+
+      --key: #242424;
       --ink-on-state: #ffffff;
-      --focus: #3478f6;
-      --board-back: #e9ebee;
-      --board-outline: #d9dce1;
-      --tile-face: #ffffff;
+      --focus: var(--blue);
+      --board-back: rgb(13 13 13);
+      --board-outline: #292929;
+      --tile-face: rgb(22 22 22);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --page: #101010;
-        --surface: #1b1917;
-        --well: #24201d;
-        --text: #f2efec;
-        --muted: #aaa39d;
-        --line: #3a2a22;
-        --green: #4d8058;
-        --yellow: #aa7137;
-        --gray: #5a5652;
-        --key: #24201d;
-        --ink-on-state: #ffffff;
-        --focus: #d79a69;
-        --board-back: #211b17;
-        --board-outline: #3a2a22;
-        --tile-face: #1b1917;
-      }
+    * {
+      box-sizing: border-box;
     }
 
-    * { box-sizing: border-box; }
-    html { min-height: 100%; background: var(--page); }
+    html {
+      min-height: 100%;
+      background: var(--page);
+    }
+
     body {
       min-height: 100vh;
+      min-height: 100svh;
       margin: 0;
       background: var(--page);
       color: var(--text);
@@ -56,9 +48,17 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    button, input { font: inherit; }
-    button { color: inherit; }
-    button:focus-visible, input:focus-visible {
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
       outline: 2px solid var(--focus);
       outline-offset: 3px;
     }
@@ -66,6 +66,7 @@
     .app {
       width: min(100%, 940px);
       min-height: 100vh;
+      min-height: 100svh;
       margin: 0 auto;
       padding: max(14px, env(safe-area-inset-top)) 20px max(18px, env(safe-area-inset-bottom));
       display: flex;
@@ -94,8 +95,15 @@
       color: var(--muted);
       cursor: pointer;
     }
-    .icon-button:hover { color: var(--text); }
-    .icon-button svg { width: 21px; height: 21px; }
+
+    .icon-button:hover {
+      color: var(--text);
+    }
+
+    .icon-button svg {
+      width: 21px;
+      height: 21px;
+    }
 
     .game-layout {
       flex: 1;
@@ -144,9 +152,12 @@
     }
 
     .tile {
+      position: relative;
+      isolation: isolate;
       min-width: 0;
       display: grid;
       place-items: center;
+      overflow: hidden;
       background: var(--tile-face);
       border: 1px solid transparent;
       border-radius: 9px;
@@ -154,38 +165,93 @@
       line-height: 1;
       font-weight: 800;
       text-transform: uppercase;
-      transition: background-color 160ms ease, transform 160ms ease;
+      transition: border-color 260ms ease;
     }
-    .tile.filled { border-color: var(--muted); }
-    .tile.correct, .key.correct {
-      background: var(--green);
-      color: var(--ink-on-state);
-    }
-    .tile.present, .key.present {
-      background: var(--yellow);
-      color: var(--ink-on-state);
-    }
-    .tile.absent, .key.absent {
-      background: var(--gray);
-      color: var(--ink-on-state);
-    }
-    .tile.pop { animation: pop 130ms ease-out; }
-    .tile.flip {
-      animation: flip 420ms ease both;
-      animation-delay: calc(var(--i) * 70ms);
-    }
-    .row.shake { animation: shake 300ms ease; }
 
-    @keyframes pop { 50% { transform: scale(1.08); } }
-    @keyframes flip {
-      0% { transform: rotateX(0); }
-      48% { transform: rotateX(90deg); }
-      52% { transform: rotateX(90deg); }
-      100% { transform: rotateX(0); }
+    .tile::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        ellipse 100% 115% at 50% 0%,
+        color-mix(in srgb, var(--state-color, var(--blue)) 30%, transparent) 0%,
+        transparent 100%
+      );
+      transition: opacity 420ms ease;
     }
+
+    .tile-letter {
+      position: relative;
+      z-index: 1;
+    }
+
+    .tile.filled {
+      border-color: var(--muted);
+    }
+
+    .tile.active {
+      --state-color: var(--blue);
+      border-color: color-mix(in srgb, var(--blue) 55%, transparent);
+    }
+
+    .tile.active::before,
+    .tile.correct::before,
+    .tile.present::before,
+    .key.correct::before,
+    .key.present::before {
+      opacity: 1;
+    }
+
+    .tile.correct,
+    .key.correct {
+      --state-color: var(--green);
+      color: var(--ink-on-state);
+    }
+
+    .tile.present,
+    .key.present {
+      --state-color: var(--yellow);
+      color: var(--ink-on-state);
+    }
+
+    .tile.absent,
+    .key.absent {
+      --state-color: var(--gray);
+      color: var(--ink-on-state);
+    }
+
+    .tile.absent::before,
+    .key.absent::before {
+      opacity: 0;
+    }
+
+    .tile.pop {
+      animation: pop 130ms ease-out;
+    }
+
+    .row.shake {
+      animation: shake 300ms ease;
+    }
+
+    @keyframes pop {
+      50% {
+        transform: scale(1.08);
+      }
+    }
+
     @keyframes shake {
-      20%, 60% { transform: translateX(-5px); }
-      40%, 80% { transform: translateX(5px); }
+      20%,
+      60% {
+        transform: translateX(-5px);
+      }
+
+      40%,
+      80% {
+        transform: translateX(5px);
+      }
     }
 
     .definition {
@@ -208,6 +274,7 @@
         transform 420ms ease,
         visibility 0s linear 420ms;
     }
+
     .definition.visible {
       opacity: 1;
       filter: blur(0);
@@ -215,6 +282,7 @@
       visibility: visible;
       transition-delay: 0s;
     }
+
     .definition h2 {
       margin: 0 0 8px;
       color: var(--muted);
@@ -223,17 +291,20 @@
       letter-spacing: .06em;
       text-transform: uppercase;
     }
+
     .definition-word {
       margin: 0 0 8px;
       font-size: 1.15rem;
       font-weight: 800;
       text-transform: capitalize;
     }
+
     .definition-text {
       margin: 0;
       color: var(--text);
       line-height: 1.55;
     }
+
     .definition-source {
       margin: 12px 0 0;
       color: var(--muted);
@@ -249,6 +320,7 @@
       justify-self: center;
       gap: 18px;
     }
+
     .action-button {
       min-width: 46px;
       min-height: 44px;
@@ -260,14 +332,22 @@
       cursor: pointer;
       font-weight: 700;
     }
+
     .action-button.icon-only {
       width: 46px;
       padding: 8px;
       display: grid;
       place-items: center;
     }
-    .action-button svg { width: 21px; height: 21px; }
-    .action-button[hidden] { display: none; }
+
+    .action-button svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .action-button[hidden] {
+      display: none;
+    }
 
     .keyboard {
       width: min(560px, 100%);
@@ -279,16 +359,21 @@
       padding-bottom: 2px;
       flex-shrink: 0;
     }
+
     .key-row {
       display: flex;
       justify-content: center;
       gap: 6px;
     }
+
     .key {
+      position: relative;
+      isolation: isolate;
       flex: 1;
       min-width: 0;
       height: 50px;
       padding: 0 4px;
+      overflow: hidden;
       border: 0;
       border-radius: 9px;
       background: var(--key);
@@ -298,8 +383,33 @@
       text-transform: uppercase;
       cursor: pointer;
       touch-action: manipulation;
+      transition: background-color 180ms ease;
     }
-    .key.wide { flex: 1.5; font-size: .72rem; }
+
+    .key::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        ellipse 100% 115% at 50% 0%,
+        color-mix(in srgb, var(--state-color, var(--blue)) 30%, transparent) 0%,
+        transparent 100%
+      );
+      transition: opacity 420ms ease;
+    }
+
+    .key-label {
+      position: relative;
+      z-index: 1;
+    }
+
+    .key.wide {
+      flex: 1.5;
+      font-size: .72rem;
+    }
 
     .toast {
       position: fixed;
@@ -316,9 +426,17 @@
       pointer-events: none;
       animation: toast-in 150ms ease-out;
     }
+
     @keyframes toast-in {
-      from { opacity: 0; transform: translate(-50%, -6px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
+      from {
+        opacity: 0;
+        transform: translate(-50%, -6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
     }
 
     .backdrop {
@@ -331,7 +449,10 @@
       padding: 16px;
       background: rgb(0 0 0 / 55%);
     }
-    .backdrop.open { display: flex; }
+
+    .backdrop.open {
+      display: flex;
+    }
 
     .modal {
       width: min(100%, 400px);
@@ -341,6 +462,7 @@
       border-radius: 18px;
       background: var(--surface);
     }
+
     .modal-header {
       display: flex;
       justify-content: space-between;
@@ -348,7 +470,12 @@
       gap: 12px;
       margin-bottom: 18px;
     }
-    .modal h2 { margin: 0; font-size: 1.15rem; }
+
+    .modal h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
     .close-button {
       border: 0;
       padding: 5px;
@@ -356,7 +483,12 @@
       color: var(--muted);
       cursor: pointer;
     }
-    .modal p { color: var(--muted); line-height: 1.5; }
+
+    .modal p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
     .modal input {
       width: 100%;
       height: 44px;
@@ -367,13 +499,20 @@
       background: var(--well);
       color: var(--text);
     }
+
     .modal-actions {
       display: flex;
       gap: 8px;
       margin-top: 12px;
     }
-    .modal-actions .action-button { flex: 1; }
-    .stats { line-height: 1.8; }
+
+    .modal-actions .action-button {
+      flex: 1;
+    }
+
+    .stats {
+      line-height: 1.8;
+    }
 
     .sr-only {
       position: absolute;
@@ -392,7 +531,11 @@
         gap: 8px;
         padding-inline: 14px;
       }
-      header { min-height: 40px; }
+
+      header {
+        min-height: 40px;
+      }
+
       .game-layout {
         grid-template-columns: minmax(0, 350px);
         grid-template-rows: auto auto auto;
@@ -405,15 +548,18 @@
         justify-items: center;
         gap: 12px;
       }
+
       .board-area {
         width: 100%;
         justify-content: center;
       }
+
       .board {
         width: min(350px, 86vw);
         height: min(390px, 94vw, 47vh);
         min-height: 280px;
       }
+
       .definition {
         width: min(100%, 350px);
         max-width: none;
@@ -421,21 +567,34 @@
         justify-self: center;
         padding: 14px;
       }
-      .actions { justify-self: center; }
+
+      .actions {
+        justify-self: center;
+      }
+
       .keyboard {
         width: 100%;
         gap: 7px;
       }
-      .key-row { gap: 4px; }
+
+      .key-row {
+        gap: 4px;
+      }
+
       .key {
         height: clamp(42px, 7vh, 50px);
         font-size: .82rem;
       }
-      .key.wide { font-size: .66rem; }
+
+      .key.wide {
+        font-size: .66rem;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
+      *,
+      *::before,
+      *::after {
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
         scroll-behavior: auto !important;
@@ -542,20 +701,26 @@
   <div id="toastArea" aria-live="polite"></div>
 
   <script>
-    // Internal project codename: Platypus.
     const PLATYPUS_STORAGE = "platypus_stats";
     const WORDS = (
       "ABIDE ABOUT ABOVE ACORN ACTOR ACUTE ADAPT ADMIT ADOPT ADULT AFTER AGAIN AGENT AGILE AGREE AHEAD ALARM ALBUM ALERT ALIEN ALIVE ALLOW ALONE ALONG ALTER AMBER AMONG ANGEL ANGER ANGLE ANGRY APPLE APPLY ARENA ARGUE ARISE ARMOR ARROW ASSET AUDIO AVOID AWAKE AWARD AWARE BADGE BAKER BASIC BEACH BEARD BEAST BEGIN BEING BELOW BENCH BIRTH BLACK BLADE BLAME BLANK BLAST BLAZE BLEND BLIND BLOCK BLOOM BOARD BOAST BONUS BOOST BOUND BRAIN BRAKE BRAND BRAVE BREAD BREAK BRICK BRIDE BRIEF BRING BROAD BROKE BROWN BRUSH BUILD BUILT CABIN CABLE CAMEL CANDY CARRY CATCH CAUSE CHAIN CHAIR CHARM CHART CHASE CHEAP CHECK CHESS CHEST CHIEF CHILD CHILL CHOSE CLAIM CLASS CLEAN CLEAR CLIMB CLOCK CLOSE CLOUD COACH COAST COLOR CORAL COULD COUNT COURT COVER CRAFT CRANE CRASH CREAM CREST CRISP CROSS CROWD CROWN CURVE CYCLE DAILY DANCE DEALT DELAY DELTA DEPTH DRAFT DRAMA DREAM DRESS DRINK DRIVE EAGER EARLY EARTH ELITE EMPTY ENEMY ENJOY ENTER EQUAL ERROR EVENT EXACT EXTRA FAITH FALSE FAULT FEAST FIELD FINAL FIRST FLAME FLASH FLEET FLOAT FLOOR FLUID FOCUS FORCE FORTH FOUND FRAME FRESH FRONT FROST FRUIT GIANT GLASS GLIDE GLOBE GLORY GRACE GRADE GRAIN GRAND GRANT GRAPE GRASS GREAT GREEN GROUP GUARD GUESS GUEST GUIDE HABIT HAPPY HEART HEAVY HONEY HORSE HOTEL HOUSE HUMAN IDEAL IMAGE INDEX INNER INPUT IVORY JOINT JUDGE JUICE KNIFE KNOWN LABEL LARGE LASER LATER LAUGH LAYER LEARN LEAST LEAVE LEGAL LEMON LEVEL LIGHT LIMIT LOCAL LOGIC LUCID LUCKY LUNCH MAGIC MAJOR MAKER MARCH MATCH MEDAL MEDIA METAL MIGHT MODEL MONEY MONTH MORAL MOTOR MOUNT MOUSE MOUTH MOVIE MUSIC NEVER NIGHT NOBLE NOISE NORTH NOVEL NURSE OCEAN OFFER OLIVE ORBIT ORDER OTHER PAINT PANEL PAPER PARTY PEACE PEACH PEARL PHASE PHONE PHOTO PIANO PIECE PILOT PITCH PIXEL PLACE PLAIN PLANE PLANT PLATE POINT POWER PRESS PRICE PRIDE PRIME PRINT PRISM PRIZE PROOF PROUD PROVE PULSE QUEEN QUEST QUICK QUIET QUITE RADIO RAISE RANGE RAPID RATIO REACH REACT READY RIGHT RIVER ROAST ROBOT ROUGH ROUND ROUTE ROYAL SCALE SCENE SCOPE SCORE SENSE SERVE SHADE SHAKE SHAPE SHARE SHARP SHEET SHELF SHELL SHIFT SHINE SHIRT SHOCK SHORE SHORT SIGHT SKILL SLATE SLEEP SLIDE SMALL SMART SMILE SMOKE SOLAR SOLID SOLVE SOUND SOUTH SPACE SPARE SPARK SPEAK SPEED SPEND SPICE SPINE SPLIT SPORT STAGE STAND STARE START STATE STEAM STEEL STICK STILL STONE STORE STORM STORY STUDY STYLE SUGAR SUITE SUPER SWIFT TABLE TASTE TEACH THANK THEME THERE THICK THING THINK THIRD THREE TIGER TIGHT TITLE TODAY TOPIC TOTAL TOUCH TOUGH TOWER TRACE TRACK TRADE TRAIN TREAT TREND TRIAL TRUST TRUTH UNCLE UNDER UNION UNITY UPPER URBAN USUAL VALID VALUE VIDEO VISIT VITAL VIVID VOICE WATCH WATER WHEEL WHERE WHILE WHITE WHOLE WORLD WORTH WRITE YIELD YOUNG YOUTH"
     ).split(" ");
 
     const $ = id => document.getElementById(id);
+
     let savedStats = readStats();
     let target = WORDS[Math.floor(Math.random() * WORDS.length)];
-    let row = 0, col = 0, guess = "";
-    let guesses = [], results = [];
-    let ended = false, busy = false;
+    let row = 0;
+    let col = 0;
+    let guess = "";
+    let guesses = [];
+    let results = [];
+    let ended = false;
+    let busy = false;
     let puzzleNumber = savedStats.played + 1;
-    let custom = false, sender = "", clue = "";
+    let custom = false;
+    let sender = "";
+    let clue = "";
     let winsThisGame = null;
 
     function readStats() {
@@ -583,6 +748,7 @@
 
     function buildBoard() {
       $("board").replaceChildren();
+
       for (let r = 0; r < 6; r++) {
         const rowEl = document.createElement("div");
         rowEl.className = "row";
@@ -591,22 +757,28 @@
 
         for (let c = 0; c < 5; c++) {
           const tile = document.createElement("div");
+          const letter = document.createElement("span");
           tile.className = "tile";
           tile.id = `tile-${r}-${c}`;
           tile.setAttribute("role", "gridcell");
+          letter.className = "tile-letter";
+          tile.appendChild(letter);
           rowEl.appendChild(tile);
         }
 
         $("board").appendChild(rowEl);
       }
+
+      updateActiveTile();
     }
 
     function buildKeyboard() {
       $("keyboard").replaceChildren();
+
       const layout = [
-        ["Q","W","E","R","T","Y","U","I","O","P"],
-        ["A","S","D","F","G","H","J","K","L"],
-        ["ENTER","Z","X","C","V","B","N","M","BACK"]
+        ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+        ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+        ["ENTER", "Z", "X", "C", "V", "B", "N", "M", "BACK"]
       ];
 
       layout.forEach(keys => {
@@ -615,9 +787,12 @@
 
         keys.forEach(letter => {
           const button = document.createElement("button");
+          const label = document.createElement("span");
           button.className = "key" + (letter.length > 1 ? " wide" : "");
           button.dataset.key = letter;
-          button.textContent = letter === "BACK" ? "⌫" : letter;
+          label.className = "key-label";
+          label.textContent = letter === "BACK" ? "⌫" : letter;
+          button.appendChild(label);
           button.setAttribute("aria-label", letter === "BACK" ? "Delete" : letter);
           button.onclick = () => input(letter);
           line.appendChild(button);
@@ -627,9 +802,19 @@
       });
     }
 
+    function updateActiveTile() {
+      document.querySelectorAll(".tile.active").forEach(tile => {
+        tile.classList.remove("active");
+      });
+
+      if (!ended && !busy && row < 6 && col < 5) {
+        $(`tile-${row}-${col}`)?.classList.add("active");
+      }
+    }
+
     function setTile(r, c, text, state) {
       const tile = $(`tile-${r}-${c}`);
-      tile.textContent = text;
+      tile.querySelector(".tile-letter").textContent = text;
       tile.classList.toggle("filled", Boolean(text));
       tile.classList.remove("correct", "present", "absent");
       if (state) tile.classList.add(state);
@@ -655,6 +840,7 @@
 
     function input(key) {
       if (busy) return;
+
       if (ended) {
         if (key === "ENTER") startNext();
         return;
@@ -665,6 +851,7 @@
           col--;
           guess = guess.slice(0, -1);
           setTile(row, col, "", null);
+          updateActiveTile();
         }
         return;
       }
@@ -681,6 +868,7 @@
         setTimeout(() => tile.classList.remove("pop"), 150);
         guess += key;
         col++;
+        updateActiveTile();
       }
     }
 
@@ -715,12 +903,15 @@
       }
 
       busy = true;
+      updateActiveTile();
+
       const submitted = guess;
 
       if (!(await isValidWord(submitted))) {
         busy = false;
         showToast("Not in the word list");
         shakeRow();
+        updateActiveTile();
         return;
       }
 
@@ -730,17 +921,15 @@
 
       for (let i = 0; i < 5; i++) {
         const tile = $(`tile-${row}-${i}`);
-        tile.style.setProperty("--i", i);
-        tile.classList.add("flip");
+        tile.classList.remove("active");
+        const key = document.querySelector(`.key[data-key="${submitted[i]}"]`);
+        const priority = { correct: 3, present: 2, absent: 1 };
 
         setTimeout(() => {
           tile.classList.remove("correct", "present", "absent");
           tile.classList.add(states[i]);
 
-          const key = document.querySelector(`.key[data-key="${submitted[i]}"]`);
-          const priority = { correct: 3, present: 2, absent: 1 };
           const oldState = key.dataset.state;
-
           if (!oldState || priority[states[i]] > priority[oldState]) {
             key.dataset.state = states[i];
             key.classList.remove("correct", "present", "absent");
@@ -759,6 +948,7 @@
           row++;
           col = 0;
           guess = "";
+          updateActiveTile();
         }
       }, 720);
     }
@@ -775,6 +965,7 @@
       winsThisGame = won ? row + 1 : null;
       $("shareButton").hidden = false;
       $("nextButton").hidden = false;
+      updateActiveTile();
 
       if (won) {
         showToast(["Brilliant!", "Excellent!", "Great job!", "Nice work!", "Solved!", "Just in time!"][row]);
@@ -790,6 +981,7 @@
       } else {
         savedStats.streak = 0;
       }
+
       saveStats();
       revealDefinition();
     }
@@ -816,6 +1008,7 @@
 
         $("definitionText").textContent =
           definition || "No definition is available for this answer.";
+
         if (definition) {
           $("definitionSource").textContent = "Definition from an online dictionary";
         }
@@ -962,7 +1155,6 @@
 
     $("createButton").onclick = () => openModal("createModal");
     $("helpButton").onclick = () => openModal("helpModal");
-
     $("statsButton").onclick = () => {
       $("statsContent").textContent =
         `Played: ${savedStats.played} · Wins: ${savedStats.wins} · Current streak: ${savedStats.streak} · Best streak: ${savedStats.max}`;
